@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">拾字 OCR</string>
+    <string name="app_name">映字舟 OCR</string>
     <string name="unavailable">操作未完成，请检查图片或重试。</string>
 </resources>

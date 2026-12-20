@@ -252,7 +252,7 @@ class Pin(QWidget):
     def __init__(self, im, boxes):
         super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
         self.setAttribute(Qt.WA_DeleteOnClose)
-        self.setWindowTitle(L("拾字 · 贴图"))
+        self.setWindowTitle(L("映字舟 · 贴图"))
         self.setStyleSheet("Pin{background:white;border:1px solid #b2b5ee;}")
         self.view = Canvas()
         self.view.pin = True
@@ -261,7 +261,7 @@ class Pin(QWidget):
         self.view.load(im, boxes)
         col = vertical(self, 0, 1)
         bar = horizontal(None, 2, (8, 0, 3, 0))
-        self.tip = Grip(L("拾字   ·   拖动此处移动"))
+        self.tip = Grip(L("映字舟   ·   拖动此处移动"))
         self.tip.setFont(font(11))
         self.tip.setCursor(Qt.SizeAllCursor)
         self.tip.setStyleSheet("color:#5d6780")

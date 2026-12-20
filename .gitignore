@@ -17,6 +17,8 @@ evidence/
 *.exe
 /ShiziDesk.app/
 /ShiziDesk.desktop
+/GlyphSkiff.app/
+/GlyphSkiff.desktop
 *.dll
 *.pdb
 *.ico

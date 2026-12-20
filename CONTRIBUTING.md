@@ -1,4 +1,4 @@
-# Contributing to ShiziDesk
+# Contributing to GlyphSkiff
 
 [Installation](docs/install.md) · [Open issues](https://github.com/yufengnigel/ShiziDesk/issues) · [License](LICENSE)
 

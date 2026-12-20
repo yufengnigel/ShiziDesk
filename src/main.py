@@ -1,4 +1,4 @@
-"""拾字 OCR.  Desktop entry point."""
+"""映字舟 OCR.  Desktop entry point."""
 
 from languages import L
 import languages
@@ -166,7 +166,7 @@ class Window(Features, QMainWindow):
         self.bind_actions(test)
 
     def build_surface(self):
-        self.setWindowTitle(L("拾字 OCR 2.2.0"))
+        self.setWindowTitle(L("映字舟 OCR 2.3.1"))
         shell = QWidget()
         self.setCentralWidget(shell)
         layout = horizontal(shell, 0, 0)
@@ -178,8 +178,8 @@ class Window(Features, QMainWindow):
         brand = add(
             horizontal(None, 8, (5, 0, 0, 0)),
             mark,
-            txt(L("拾字"), 22 if languages.language().startswith("zh") else 19, INK, True),
-            txt("OCR  2.2.0", 13, BLUE, True),
+            txt(L("映字舟"), 21 if languages.language().startswith("zh") else 18, INK, True),
+            txt("OCR  2.3.1", 12, BLUE, True),
             0,
         )
         self.shot = btn(L("  截图识别"), "capture", self.capture, "primary", h=44)
@@ -320,15 +320,15 @@ class Window(Features, QMainWindow):
                 if self.local:
                     self.api_btn.setText(L("API 运行中"))
                 if self.tray:
-                    self.tray.setToolTip(L("拾字 OCR"))
+                    self.tray.setToolTip(L("映字舟 OCR"))
                     entries = [a for a in self.tray.contextMenu().actions() if not a.isSeparator()]
                     labels = [
-                        "打开拾字",
+                        "打开映字舟",
                         "截图识别",
                         "粘贴图片",
                         "完成录制或长截图",
                         "偏好设置",
-                        "退出拾字",
+                        "退出映字舟",
                     ]
                     for entry, key in zip(entries, labels):
                         entry.setText(L(key))
@@ -366,9 +366,9 @@ class Window(Features, QMainWindow):
                 app.installNativeEventFilter(self.hotkey)
             if QSystemTrayIcon.isSystemTrayAvailable():
                 self.tray = QSystemTrayIcon(QIcon(logo(32)), self)
-                self.tray.setToolTip(L("拾字 OCR"))
+                self.tray.setToolTip(L("映字舟 OCR"))
                 menu = QMenu(self)
-                menu.addAction(L("打开拾字"), self.bring)
+                menu.addAction(L("打开映字舟"), self.bring)
                 menu.addAction(L("截图识别"), self.capture)
                 menu.addAction(L("粘贴图片"), self.paste)
                 menu.addAction(
@@ -376,7 +376,7 @@ class Window(Features, QMainWindow):
                 )
                 menu.addSeparator()
                 menu.addAction(L("偏好设置"), self.configure)
-                menu.addAction(L("退出拾字"), self.quit_all)
+                menu.addAction(L("退出映字舟"), self.quit_all)
                 self.tray.setContextMenu(menu)
                 self.tray.activated.connect(
                     lambda ev: self.bring()
@@ -1034,7 +1034,7 @@ class Window(Features, QMainWindow):
         im = im if im is not None else self.desk.view.im
         if im.isNull():
             return
-        filename = L("拾字-") + QDateTime.currentDateTime().toString("yyyyMMdd-HHmmss") + ".png"
+        filename = L("映字舟-") + QDateTime.currentDateTime().toString("yyyyMMdd-HHmmss") + ".png"
         path = QFileDialog.getSaveFileName(self, L("保存图片"), filename, L("PNG 图片 (*.png)"))[0]
         if path:
             try:
@@ -1053,7 +1053,7 @@ class Window(Features, QMainWindow):
         name = (
             Path(desk.item.path).stem
             if desk.item.path
-            else L("拾字-") + QDate.currentDate().toString("yyyyMMdd")
+            else L("映字舟-") + QDate.currentDate().toString("yyyyMMdd")
         )
         tab_opts = (
             "Excel (*.xlsx)" if tab == 1 else L("Word 文档 (*.docx);;纯文本 (*.txt);;Markdown (*.md)")
@@ -1090,7 +1090,7 @@ class Window(Features, QMainWindow):
                 path, _ = QFileDialog.getSaveFileName(
                     self,
                     L("批量导出处理结果"),
-                    L("拾字处理结果"),
+                    L("映字舟处理结果"),
                     L("Word (*.docx);;Markdown (*.md);;纯文本 (*.txt)"),
                 )
                 if path:
@@ -1106,7 +1106,7 @@ class Window(Features, QMainWindow):
         path, _ = QFileDialog.getSaveFileName(
             self,
             L("批量导出已完成的结果"),
-            L("拾字汇总"),
+            L("映字舟汇总"),
             L(
                 "Excel 每项一张工作表 (*.xlsx);;Word 合并文档 (*.docx);;合并纯文本 (*.txt);;Markdown (*.md)"
             ),
@@ -1244,7 +1244,7 @@ class Window(Features, QMainWindow):
 
 def start():
     if sys.argv[1:] == ["--version"]:
-        print("ShiziDesk OCR 2.2.0")
+        print("GlyphSkiff OCR 2.3.1")
         return 0
     if "--self-test" in sys.argv:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"

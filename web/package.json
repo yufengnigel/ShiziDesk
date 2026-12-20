@@ -1,6 +1,6 @@
 {
-  "name": "shizidesk-web",
-  "version": "2.3.0",
+  "name": "glyphskiff-web",
+  "version": "2.3.1",
   "private": true,
   "type": "module",
   "engines": {

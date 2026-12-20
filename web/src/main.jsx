@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import {
   ArrowUpRight,
   Camera,
+  CodeXml,
   Check,
   ChevronDown,
   Clipboard,
@@ -30,7 +31,10 @@ import { useReader, languages } from './useReader'
 import { translate, locale, names, writePreference } from './strings'
 import { repo, android, extension, fromClipboard, save } from './inputs'
 import { demo } from './examples'
+import { version } from '../package.json'
 import './style.css'
+
+const brand = (ui) => (ui.startsWith('zh') ? '映字舟' : 'GlyphSkiff')
 
 function Select({ icon: Icon, value, label, options, change, disabled = false }) {
   return (
@@ -60,7 +64,7 @@ function Header({ ui, setUi, t }) {
       <div className="bar">
         <div className="brand">
           <img src="./icon.png" alt="" />
-          {ui.startsWith('zh') ? '拾字' : 'ShiziDesk'}
+          {brand(ui)}
           <span>OCR</span>
         </div>
         <div className="tools">
@@ -70,10 +74,16 @@ function Header({ ui, setUi, t }) {
           </span>
           <Select icon={Globe2} label={t('ui')} value={ui} options={names} change={setUi} />
           {!android && (
-            <a className="github" href={repo} target="_blank" rel="noreferrer" aria-label="GitHub">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.13c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.13c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .8Z" />
-              </svg>
+            <a
+              className="github"
+              href={repo}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub"
+              title="GitHub"
+            >
+              <CodeXml aria-hidden="true" />
+              <span>GitHub</span>
             </a>
           )}
         </div>
@@ -302,6 +312,20 @@ function App() {
   )
   const [drag, setDrag] = useState(false)
   const [notice, setNotice] = useState(false)
+  const [credits, setCredits] = useState()
+  async function openNotices() {
+    setNotice(true)
+    if (credits || credits === null) return
+    setCredits(null)
+    try {
+      // Response.text() decodes as UTF-8 even on hosts that omit the plain-text charset.
+      const response = await fetch('./notices.txt')
+      if (!response.ok) throw new Error('notices.txt')
+      setCredits(await response.text())
+    } catch {
+      setCredits('')
+    }
+  }
   const r = useReader(),
     t = translate(ui),
     file = useRef(),
@@ -317,7 +341,7 @@ function App() {
 
   useEffect(() => {
     document.documentElement.lang = ui
-    document.title = t('title') + ' · ShiziDesk OCR'
+    document.title = t('title') + ' · ' + brand(ui) + ' OCR'
     writePreference('shizi-ui', ui)
   }, [ui])
   useEffect(() => {
@@ -398,11 +422,11 @@ function App() {
         </span>
         <div>
           {!android && !extension && (
-            <a href={repo + '/releases/tag/v2.3.0'} target="_blank" rel="noreferrer">
+            <a href={repo + '/releases/tag/v' + version} target="_blank" rel="noreferrer">
               {t('downloads')}
             </a>
           )}
-          <button onClick={() => setNotice(true)}>{t('notices')}</button>
+          <button onClick={openNotices}>{t('notices')}</button>
         </div>
       </footer>
       {notice && (
@@ -410,16 +434,28 @@ function App() {
           ref={(d) => {
             if (d && !d.open) d.showModal()
           }}
+          aria-label={t('notices')}
           onClose={() => setNotice(false)}
         >
           <div className="row">
-            <strong>ShiziDesk 2.3.0 · {t('notices')}</strong>
+            <strong>
+              {brand(ui)} {version} · {t('notices')}
+            </strong>
             <div className="spacer" />
             <button aria-label="OK" onClick={() => setNotice(false)}>
               <X />
             </button>
           </div>
-          <iframe title={t('notices')} src="./notices.txt" sandbox="" />
+          {credits === '' ? (
+            <p className="license-error" role="alert">
+              {t('licenseError')}
+              <button onClick={openNotices}>{t('retryLicenses')}</button>
+            </p>
+          ) : (
+            <pre className="credits" aria-label={t('notices')} aria-busy={!credits} tabIndex={0}>
+              {credits || '…'}
+            </pre>
+          )}
         </dialog>
       )}
     </div>

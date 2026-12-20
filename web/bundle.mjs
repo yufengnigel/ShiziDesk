@@ -15,7 +15,7 @@ for (const file of ['ort.wasm.min.mjs', 'ort-wasm-simd-threaded.mjs', 'ort-wasm-
 }
 for (const file of ['worker.mjs', 'pixels.mjs']) await copyFile('src/' + file, 'dist/engine/' + file)
 await copyFile('../docs/icon.png', 'dist/icon.png')
-let notices = 'ShiziDesk ' + version + '\n\n' + (await readFile('../LICENSE', 'utf8'))
+let notices = 'GlyphSkiff OCR · 映字舟 ' + version + '\n\n' + (await readFile('../LICENSE', 'utf8'))
 for (const pkg of ['react', 'react-dom', 'scheduler', 'lucide-react']) {
   notices +=
     '\n\n' +
@@ -27,6 +27,16 @@ for (const pkg of ['react', 'react-dom', 'scheduler', 'lucide-react']) {
 }
 for (const name of (await readdir('licenses')).sort()) {
   notices += '\n\n' + name + '\n' + (await readFile('licenses/' + name, 'utf8'))
+}
+const { version: viteVersion } = await json('node_modules/vite/package.json')
+const compatibility = await readFile('licenses/vite-modulepreload.txt', 'utf8')
+for (const required of [
+  'Vite ' + viteVersion,
+  'VoidZero Inc. and Vite contributors',
+  'Copyright (C) 2018-2021 Guy Bedford',
+]) {
+  if (!compatibility.includes(required) || !notices.includes(required))
+    throw new Error('Review the modulepreload attribution before shipping: ' + required)
 }
 await writeFile('dist/notices.txt', notices)
 const out = new URL('build/extension/', import.meta.url)
@@ -60,4 +70,4 @@ await writeFile(
     ';\n' +
     sw
 )
-console.log('ShiziDesk ' + version + ' • dist/ and build/extension/')
+console.log('GlyphSkiff ' + version + ' • dist/ and build/extension/')

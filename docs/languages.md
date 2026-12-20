@@ -1,4 +1,4 @@
-# ShiziDesk OCR · Languages
+# GlyphSkiff OCR · Languages
 
 [简体中文](#简体中文) · [繁體中文](#繁體中文) · [English](#english) · [日本語](#日本語) · [한국어](#한국어) · [Español](#español) · [Français](#français) · [Deutsch](#deutsch)
 

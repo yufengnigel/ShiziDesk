@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.3.1](https://github.com/yufengnigel/ShiziDesk/compare/v2.3.0...v2.3.1)
+
+- ShiziDesk OCR (拾字) is now **GlyphSkiff OCR (映字舟)** across desktop, web, Chrome, Edge and Android. Repository, web address, settings and Android application ID stay the same.
+- Added the Vite and Guy Bedford MIT notices for the browser compatibility code and credited Du Fu in the Chinese poetry sample.
+- [Upgrade instructions and brand use](docs/brand.md) · [升级与名称说明](docs/brand.md#中文说明)
+
 ## [2.3.0](https://github.com/yufengnigel/ShiziDesk/compare/v2.2.0...v2.3.0)
 
 ### Added

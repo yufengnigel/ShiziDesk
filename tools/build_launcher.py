@@ -12,9 +12,9 @@ def build_mac(root):
     """Create a Finder launcher alongside the checkout. Do not embed third-party binaries."""
     from PIL import Image
 
-    target = root / "ShiziDesk.app"
+    target = root / "GlyphSkiff.app"
     if target.exists():
-        raise SystemExit("ShiziDesk.app already exists. Move it aside before rebuilding.")
+        raise SystemExit("GlyphSkiff.app already exists. Move it aside before rebuilding.")
     with TemporaryDirectory(dir=root) as work:
         app = Path(work) / target.name
         contents = app / "Contents"
@@ -23,21 +23,21 @@ def build_mac(root):
         bin_dir.mkdir(parents=True)
         resources.mkdir()
         with Image.open(root / "docs/icon.png") as icon:
-            icon.save(resources / "ShiziDesk.icns", format="ICNS")
+            icon.save(resources / "GlyphSkiff.icns", format="ICNS")
         manifest = {
-            "CFBundleExecutable": "ShiziDesk",
-            "CFBundleName": "ShiziDesk",
-            "CFBundleDisplayName": "ShiziDesk OCR",
-            "CFBundleIconFile": "ShiziDesk.icns",
+            "CFBundleExecutable": "GlyphSkiff",
+            "CFBundleName": "GlyphSkiff",
+            "CFBundleDisplayName": "GlyphSkiff OCR",
+            "CFBundleIconFile": "GlyphSkiff.icns",
             "CFBundleIdentifier": "io.github.yufengnigel.ShiziDesk",
-            "CFBundleVersion": "2.2.0",
-            "CFBundleShortVersionString": "2.2.0",
+            "CFBundleVersion": "2.3.1",
+            "CFBundleShortVersionString": "2.3.1",
             "CFBundlePackageType": "APPL",
             "LSMinimumSystemVersion": "14.0",
             "NSHighResolutionCapable": True,
         }
         (contents / "Info.plist").write_bytes(plistlib.dumps(manifest))
-        entry = bin_dir / "ShiziDesk"
+        entry = bin_dir / "GlyphSkiff"
         entry.write_text(
             """#!/bin/sh
 set -eu
@@ -64,11 +64,11 @@ def build_linux(root):
 
     if any(c in str(root) for c in "\n\r\t"):
         raise SystemExit("Use a folder without control characters.")
-    entry = root / "ShiziDesk.desktop"
+    entry = root / "GlyphSkiff.desktop"
     icon = str(root / "docs/icon.png").replace("\\", "\\\\")
     with entry.open("x", encoding="utf8", newline="\n") as stream:
         stream.write(
-            "[Desktop Entry]\nType=Application\nName=ShiziDesk OCR\nName[zh_CN]=拾字 OCR\n"
+            "[Desktop Entry]\nType=Application\nName=GlyphSkiff OCR\nName[zh_CN]=映字舟 OCR\nName[zh_TW]=映字舟 OCR\n"
             f"Exec={quoted(root / '.venv/bin/python')} -B {quoted(root / 'src/main.py')}\n"
             f"Icon={icon}\nTerminal=false\nCategories=Office;Scanning;\n"
         )
@@ -97,7 +97,7 @@ def build():
     from ui import logo, pil
 
     app = QApplication([])
-    target = root / "ShiziDesk.exe"
+    target = root / "GlyphSkiff.exe"
     with TemporaryDirectory(dir=root) as work:
         icon = Path(work) / "icon.ico"
         pil(logo(256).toImage()).save(icon, format="ICO")

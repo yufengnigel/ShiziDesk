@@ -20,7 +20,7 @@ MANIFEST = HERE / "AndroidManifest.xml"
 VERSION = (
     ElementTree.parse(MANIFEST).getroot().get("{http://schemas.android.com/apk/res/android}versionName")
 )
-OUT = ROOT / "release" / f"ShiziDesk-{VERSION}-Android-test.apk"
+OUT = ROOT / "release" / f"GlyphSkiff-{VERSION}-Android-test.apk"
 # Keep the project-specific signing key outside the checkout, including for local test builds.
 KEYS = Path.home() / ".android" / "shizidesk-testing"
 

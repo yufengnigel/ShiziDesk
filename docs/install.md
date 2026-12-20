@@ -18,10 +18,10 @@ python3.12 -m venv .venv
 ```
 
 - Expect `arm64` on Apple Silicon or `x86_64` on Intel. If you change architectures, create a new environment.
-- Press `F6` with ShiziDesk in front, or click **Capture screen**. Allow the program that launches ShiziDesk in [System Settings → Privacy & Security → Screen & System Audio Recording](https://support.apple.com/guide/mac-help/control-access-to-screen-and-system-audio-recording-mchld6aa7d23/mac). Restart it after changing permission.
-- To work without this permission, [copy a selection to the clipboard](https://support.apple.com/en-us/102646) with `Control+Shift+Command+4` and paste into ShiziDesk with `Command+V`.
+- Press `F6` with GlyphSkiff in front, or click **Capture screen**. Allow the program that launches GlyphSkiff in [System Settings → Privacy & Security → Screen & System Audio Recording](https://support.apple.com/guide/mac-help/control-access-to-screen-and-system-audio-recording-mchld6aa7d23/mac). Restart it after changing permission.
+- To work without this permission, [copy a selection to the clipboard](https://support.apple.com/en-us/102646) with `Control+Shift+Command+4` and paste into GlyphSkiff with `Command+V`.
 
-Apple 芯片请用 `arm64` Python，Intel 机型用 `x86_64`。点击“截图识别”或在窗口内按 `F6`。系统提示时，允许启动拾字的程序录制屏幕，变更权限后重启该程序。也可以用 `⌃⇧⌘4` 框选并复制，再按 `⌘V` 粘贴。
+Apple 芯片请用 `arm64` Python，Intel 机型用 `x86_64`。点击“截图识别”或在窗口内按 `F6`。系统提示时，允许启动映字舟的程序录制屏幕，变更权限后重启该程序。也可以用 `⌃⇧⌘4` 框选并复制，再按 `⌘V` 粘贴。
 
 ## Windows
 
@@ -54,7 +54,7 @@ python3.12 -m venv .venv
 - **X11** supports the in-window `F6` shortcut. Select an area manually.
 - **Wayland** users can take a screenshot with the desktop's capture tool and use **Paste screenshot**, `Ctrl+V` or **Import**. Direct recording and scrolling capture are hidden in this mode.
 
-Ubuntu 24.04 请先安装上述依赖。X11 桌面可在拾字窗口内按 `F6` 框选，Wayland 请用系统截图工具，再粘贴或导入图片。Wayland 模式下不显示录屏与长截图按钮。
+Ubuntu 24.04 请先安装上述依赖。X11 桌面可在映字舟窗口内按 `F6` 框选，Wayland 请用系统截图工具，再粘贴或导入图片。Wayland 模式下不显示录屏与长截图按钮。
 
 ## Launchers
 
@@ -62,9 +62,9 @@ After installing the dependencies, you can create a launcher next to the source 
 
 | Platform | Command | Generated file |
 | --- | --- | --- |
-| macOS | `.venv/bin/python tools/build_launcher.py` | `ShiziDesk.app` |
-| Linux | `.venv/bin/python tools/build_launcher.py` | `ShiziDesk.desktop` |
-| Windows | `.\.venv\Scripts\python.exe tools\build_launcher.py` | `ShiziDesk.exe` |
+| macOS | `.venv/bin/python tools/build_launcher.py` | `GlyphSkiff.app` |
+| Linux | `.venv/bin/python tools/build_launcher.py` | `GlyphSkiff.desktop` |
+| Windows | `.\.venv\Scripts\python.exe tools\build_launcher.py` | `GlyphSkiff.exe` |
 
 The Mac app opens from Finder. The Linux desktop entry records the absolute checkout path. Windows compilation uses the .NET Framework 4.x C# compiler. If an existing Mac or Linux launcher needs replacing, move it aside first. Moving a project requires a new virtual environment and launcher.
 

@@ -142,7 +142,7 @@ class Preferences(QDialog):
             col,
             add(
                 horizontal(),
-                txt(L("拾字 OCR   2.2.0   ·   {0}", desktop.system_label()), 11, GRAY),
+                txt(L("映字舟 OCR   2.3.1   ·   {0}", desktop.system_label()), 11, GRAY),
                 0,
                 btn(L("取消"), fn=self.reject, role="line"),
                 btn(L("保存设置"), fn=self.check, role="primary"),

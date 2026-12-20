@@ -95,7 +95,7 @@ def card_text(s=""):
 
 
 def error(w, ex):
-    QMessageBox.warning(w, L("拾字 OCR"), str(ex)[:215])
+    QMessageBox.warning(w, L("映字舟 OCR"), str(ex)[:215])
 
 
 class FieldDialog(Extract):
@@ -321,7 +321,7 @@ class ApiPanel(QDialog):
         col = entry(
             self,
             L("本机 API"),
-            L("只监听 127.0.0.1，需要本次生成的令牌。服务关闭或退出拾字后令牌失效。"),
+            L("只监听 127.0.0.1，需要本次生成的令牌。服务关闭或退出映字舟后令牌失效。"),
             (620, 480),
         )
         self.port = QSpinBox()
@@ -649,7 +649,8 @@ class Plugins(QDialog):
             return error(self, L("已有流程使用此插件，请先移除对应步骤。"))
         if (
             key
-            and QMessageBox.question(self, L("移除插件"), L("是否从拾字移除此插件？")) == QMessageBox.Yes
+            and QMessageBox.question(self, L("移除插件"), L("是否从映字舟移除此插件？"))
+            == QMessageBox.Yes
         ):
             self.lib.data["plugins"].pop(key, None)
             self.lib.save()

@@ -1,4 +1,4 @@
-ShiziDesk packages ONNX conversions from RapidAI/RapidOCR based on PaddlePaddle/PaddleOCR.
+GlyphSkiff packages ONNX conversions from RapidAI/RapidOCR based on PaddlePaddle/PaddleOCR.
 License: Apache License 2.0. See the adjacent RapidOCR and PaddleOCR notices.
 Model files are unmodified. Character tables are extracted from ONNX metadata for CTC decoding.
 The source distribution records upstream URLs, filenames and SHA-256 in src/ocr-models.json

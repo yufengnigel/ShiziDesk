@@ -1,6 +1,6 @@
-# ShiziDesk for web, Chrome, Edge and Android
+# GlyphSkiff for web, Chrome, Edge and Android
 
-[简体中文](#使用说明) · [Open the web app](https://yufengnigel.github.io/ShiziDesk/) · [Downloads and checksums](https://github.com/yufengnigel/ShiziDesk/releases/tag/v2.3.0) · [Build from source](#build-from-source)
+[简体中文](#使用说明) · [Open the web app](https://yufengnigel.github.io/ShiziDesk/) · [Downloads and checksums](https://github.com/yufengnigel/ShiziDesk/releases/tag/v2.3.1) · [Build from source](#build-from-source)
 
 All three clients share the same image reader. Select the language of the image, choose a file or try a sample, correct the text and copy it or save a TXT file. The globe changes the interface language independently. [24 OCR languages](languages.md#ocr-language-codes) and eight interface translations are included.
 
@@ -8,23 +8,23 @@ All three clients share the same image reader. Select the language of the image,
 
 ## Web
 
-Open [ShiziDesk](https://yufengnigel.github.io/ShiziDesk/) in a current Chrome or Edge browser. Drop an image, paste with **Ctrl+V** or **⌘V**, or use **Choose image**. On a phone, tap **Camera** or **Gallery**. The site uses a local WebAssembly runtime. The first Chinese/English recognition fetches about 27.6 MB of runtime and model data. Other languages load on demand. Once the site and a language have been cached, they can be reused offline in the same browser. Clearing site data removes that cache.
+Open [GlyphSkiff](https://yufengnigel.github.io/ShiziDesk/) in a current Chrome or Edge browser. Drop an image, paste with **Ctrl+V** or **⌘V**, or use **Choose image**. On a phone, tap **Camera** or **Gallery**. The site uses a local WebAssembly runtime. The first Chinese/English recognition fetches about 27.6 MB of runtime and model data. Other languages load on demand. Once the site and a language have been cached, they can be reused offline in the same browser. Clearing site data removes that cache.
 
 ## Chrome and Edge
 
-1. Download the [extension ZIP](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.0/ShiziDesk-2.3.0-Chrome-Edge.zip) and extract it to a permanent folder.
+1. Download the [extension ZIP](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.1/GlyphSkiff-2.3.1-Chrome-Edge.zip) and extract it to a permanent folder.
 2. Visit `chrome://extensions` or `edge://extensions`. Turn on **Developer mode**, select **Load unpacked** and choose the directory containing `manifest.json`. Keep that folder in place.
-3. Pin ShiziDesk to the toolbar. Click its icon on an ordinary web page and drag across the text. Press **Esc** to cancel. You can also right-click an image and choose **Read image with ShiziDesk**. A new local tab opens for editing.
+3. Pin GlyphSkiff to the toolbar. Click its icon on an ordinary web page and drag across the text. Press **Esc** to cancel. You can also right-click an image and choose **Read image with GlyphSkiff**. A new local tab opens for editing.
 4. To assign a keyboard shortcut use `chrome://extensions/shortcuts` or `edge://extensions/shortcuts`. Check the shortcut actually assigned by your browser.
 
 The extension uses Manifest V3 and requests `activeTab`, `scripting` and `contextMenus`. A gesture enables selection on the current page. An image restricted by cross-origin rules can be read from its visible pixels or selected by hand. Scroll it fully into view first. Browser settings, extension stores, some frames and protected content can block capture. Paste a screenshot in the web app in that case. No persistent site access is required.
 
 ## Android test APK
 
-On Android 9 or later, install the [signed test APK](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.0/ShiziDesk-2.3.0-Android-test.apk) and use a recent Android System WebView with WebAssembly SIMD and OffscreenCanvas support. This package is distributed through GitHub, outside the app stores. Verify its SHA-256 against the release assets. The app identifier is `io.github.yufengnigel.shizidesk`.
+On Android 9 or later, install the [signed test APK](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.1/GlyphSkiff-2.3.1-Android-test.apk) and use a recent Android System WebView with WebAssembly SIMD and OffscreenCanvas support. This package is distributed through GitHub, outside the app stores. Verify its SHA-256 against the release assets. The app identifier is `io.github.yufengnigel.shizidesk`.
 
 - **Camera** opens the system camera. Confirm the picture to read it.
-- **Gallery** opens the system image picker. You can also share one image from another app to **ShiziDesk OCR**.
+- **Gallery** opens the system image picker. You can also share one image from another app to **GlyphSkiff OCR**.
 - Use **Copy text** or **Save TXT** to keep your result before leaving the workbench. The Android app embeds its own assets and requests no internet or broad photo-library permission.
 
 ## Scope and privacy
@@ -35,9 +35,9 @@ The app does not upload images or recognized text. The website host receives ord
 
 ## 使用说明
 
-[在线打开拾字](https://yufengnigel.github.io/ShiziDesk/) · [下载 Chrome / Edge 扩展](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.0/ShiziDesk-2.3.0-Chrome-Edge.zip) · [下载 Android 测试 APK](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.0/ShiziDesk-2.3.0-Android-test.apk)
+[在线打开映字舟](https://yufengnigel.github.io/ShiziDesk/) · [下载 Chrome / Edge 扩展](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.1/GlyphSkiff-2.3.1-Chrome-Edge.zip) · [下载 Android 测试 APK](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.1/GlyphSkiff-2.3.1-Android-test.apk)
 
-![拾字网页版中的会议便签、文字定位框和可编辑识别结果](web-zh.png)
+![映字舟网页版中的会议便签、文字定位框和可编辑识别结果](web-zh.png)
 
 ### 网页版
 
@@ -47,7 +47,7 @@ The app does not upload images or recognized text. The website host receives ord
 
 1. 下载 ZIP，解压到准备长期保留的目录。
 2. 打开 `chrome://extensions` 或 `edge://extensions`，开启“开发者模式”，点击“加载已解压的扩展程序”，选中包含 `manifest.json` 的目录。
-3. 将拾字固定在工具栏。打开普通网页，点击拾字图标，拖动框选要识别的内容。按 **Esc** 可以取消。也可以在图片上右键选择“拾字 · 识别图片文字”。结果会在本地扩展标签页中打开。
+3. 将映字舟固定在工具栏。打开普通网页，点击映字舟图标，拖动框选要识别的内容。按 **Esc** 可以取消。也可以在图片上右键选择“映字舟 · 识别图片文字”。结果会在本地扩展标签页中打开。
 4. 快捷键可在 `chrome://extensions/shortcuts` 或 `edge://extensions/shortcuts` 中自行设置，以浏览器实际分配为准。
 
 扩展仅在触发操作时读取当前页。遇到无法直接读取的跨域图片，会尝试截取可见区域或转为手动框选。请先把目标图片滚动到可见范围。浏览器内部页面、扩展商店、部分内嵌页面和受保护内容可能限制截取，此时可自行截图并粘贴到网页版。
@@ -57,7 +57,7 @@ The app does not upload images or recognized text. The website host receives ord
 支持 Android 9 及以上版本，需使用支持 WebAssembly SIMD 和 OffscreenCanvas 的较新 Android System WebView。安装前请核对发布页中的 SHA-256。安装包由 GitHub 分发，未上架应用商店。
 
 - 点击“拍照”调用系统相机，确认后识别。点击“相册”调用系统图片选择器。
-- 在其他应用中分享一张图片，选择“拾字 OCR”，即可进入识别界面。
+- 在其他应用中分享一张图片，选择“映字舟 OCR”，即可进入识别界面。
 - 点击“复制文字”或下载图标保存 TXT。APK 自带模型，无需联网权限，也无需读取整个相册。
 
 ### 识别范围与隐私

@@ -3,13 +3,13 @@
     "message": "Extraire le texte des images sur votre appareil."
   },
   "area": {
-    "message": "Sélectionner une zone avec ShiziDesk"
+    "message": "Sélectionner une zone avec GlyphSkiff"
   },
   "image": {
-    "message": "Lire l’image avec ShiziDesk"
+    "message": "Lire l’image avec GlyphSkiff"
   },
   "open": {
-    "message": "Ouvrir ShiziDesk"
+    "message": "Ouvrir GlyphSkiff"
   },
   "drag": {
     "message": "Glissez pour sélectionner · Échap pour annuler"

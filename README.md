@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/icon.png" width="84" height="84" alt="ShiziDesk">
+  <img src="docs/icon.png" width="84" height="84" alt="GlyphSkiff">
 </p>
 
-<h1 align="center">ShiziDesk OCR · 拾字</h1>
+<h1 align="center">GlyphSkiff OCR · 映字舟</h1>
 
 <p align="center">
   <strong>Turn screenshots, scans and PDFs into editable text and tables.</strong><br>
@@ -23,20 +23,20 @@
   <a href="docs/languages.md#deutsch">Deutsch</a>
 </p>
 
-[Get started](#get-started) · [Platform support](#platform-support) · [OCR languages](docs/languages.md) · [CLI and API](docs/api.md) · [Changelog](CHANGELOG.md)
+[Get started](#get-started) · [Platform support](#platform-support) · [OCR languages](docs/languages.md) · [CLI and API](docs/api.md) · [Changelog](CHANGELOG.md) · [Upgrade from ShiziDesk](docs/brand.md)
 
 ## Choose your app
 
 | Platform | Start here | What it does |
 | --- | --- | --- |
-| **Web** | **[Open ShiziDesk](https://yufengnigel.github.io/ShiziDesk/)** | Drop or paste a picture and edit the text. No account or installation required. |
-| Chrome / Edge | [Download extension ZIP](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.0/ShiziDesk-2.3.0-Chrome-Edge.zip) | Capture a region or right-click an image. [Load unpacked](docs/clients.md#chrome-and-edge). |
-| Android 9+ | [Download test APK](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.0/ShiziDesk-2.3.0-Android-test.apk) | Use the system camera, pick a photo or share an image. [Requirements](docs/clients.md#android-test-apk). |
+| **Web** | **[Open GlyphSkiff](https://yufengnigel.github.io/ShiziDesk/)** | Drop or paste a picture and edit the text. No account or installation required. |
+| Chrome / Edge | [Download extension ZIP](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.1/GlyphSkiff-2.3.1-Chrome-Edge.zip) | Capture a region or right-click an image. [Load unpacked](docs/clients.md#chrome-and-edge). |
+| Android 9+ | [Download test APK](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.1/GlyphSkiff-2.3.1-Android-test.apk) | Use the system camera, pick a photo or share an image. [Requirements](docs/clients.md#android-test-apk). |
 | Windows / macOS / Linux | [Desktop setup](#get-started) | Screenshots, PDF, QR codes, editable tables, Office export, batch processing and a local API. |
 
-Images are processed on your device. The web version loads the selected models on first use. The extension and Android test package include all OCR languages. [Client guide and privacy](docs/clients.md) · [Release checksums](https://github.com/yufengnigel/ShiziDesk/releases/tag/v2.3.0)
+Images are processed on your device. The web version loads the selected models on first use. The extension and Android test package include all OCR languages. [Client guide and privacy](docs/clients.md) · [Release checksums](https://github.com/yufengnigel/ShiziDesk/releases/tag/v2.3.1)
 
-![ShiziDesk showing a Chinese parts quote alongside its editable five-column table in the English interface](docs/workbench-en.png)
+![GlyphSkiff showing a Chinese parts quote alongside its editable five-column table in the English interface](docs/workbench-en.png)
 
 ## Desktop features
 
@@ -80,9 +80,9 @@ py -3.12 -m venv .venv
 
 | System | Tested CPU | Screen capture | Local launcher |
 | --- | --- | --- | --- |
-| [macOS](docs/install.md#macos) | Apple Silicon, Intel | In-window `F6` with screen recording permission | `ShiziDesk.app` |
-| [Windows](docs/install.md#windows) | x64 | Global `Ctrl+Alt+X` | `ShiziDesk.exe` |
-| [Ubuntu Linux](docs/install.md#linux) | x64, ARM64 | In-window `F6` on X11. Paste a system screenshot on Wayland | `ShiziDesk.desktop` |
+| [macOS](docs/install.md#macos) | Apple Silicon, Intel | In-window `F6` with screen recording permission | `GlyphSkiff.app` |
+| [Windows](docs/install.md#windows) | x64 | Global `Ctrl+Alt+X` | `GlyphSkiff.exe` |
+| [Ubuntu Linux](docs/install.md#linux) | x64, ARM64 | In-window `F6` on X11. Paste a system screenshot on Wayland | `GlyphSkiff.desktop` |
 
 [Desktop checks](https://github.com/yufengnigel/ShiziDesk/actions/workflows/desktop.yml) run offline OCR on generated images and a PDF, decode QR codes and exercise the interface offscreen. Interactive capture, OS permissions and recording depend on the desktop session. Window snapping and automatic scrolling use Windows APIs. For macOS and X11 use manual scrolling.
 
@@ -100,4 +100,6 @@ For the web, extension and Android builds, see [Build from source](docs/clients.
 
 ## License
 
-ShiziDesk's own code is available under the [MIT License](LICENSE). [Dependencies, fonts and model weights](THIRD_PARTY.md) have their own terms.
+GlyphSkiff's own code is available under the [MIT License](LICENSE). [Dependencies, fonts and model weights](THIRD_PARTY.md) have their own terms.
+
+[Name change, upgrades and copyright questions](docs/brand.md)

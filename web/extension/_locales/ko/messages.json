@@ -3,13 +3,13 @@
     "message": "화면과 이미지에서 기기 내 문자 인식"
   },
   "area": {
-    "message": "ShiziDesk 영역 선택"
+    "message": "GlyphSkiff 영역 선택"
   },
   "image": {
-    "message": "ShiziDesk 이미지 인식"
+    "message": "GlyphSkiff 이미지 인식"
   },
   "open": {
-    "message": "ShiziDesk 열기"
+    "message": "GlyphSkiff 열기"
   },
   "drag": {
     "message": "드래그하여 선택 · Esc 취소"

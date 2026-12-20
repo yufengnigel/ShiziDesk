@@ -14,7 +14,7 @@ assert not any(
 )
 assert len(list((DIR / "engine").glob("*.onnx"))) == 8
 assert (DIR / "index.html").is_file() and (DIR / "notices.txt").is_file()
-out = HERE.parent / "release" / ("ShiziDesk-" + manifest["version"] + "-Chrome-Edge.zip")
+out = HERE.parent / "release" / ("GlyphSkiff-" + manifest["version"] + "-Chrome-Edge.zip")
 out.parent.mkdir(exist_ok=True)
 with ZipFile(out, "w", compression=ZIP_DEFLATED) as z:
     for path in sorted(DIR.rglob("*")):

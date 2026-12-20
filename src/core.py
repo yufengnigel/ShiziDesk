@@ -1,4 +1,4 @@
-"""拾字 OCR — CPU inference, reading order and Office exports. No network I/O."""
+"""映字舟 OCR — CPU inference, reading order and Office exports. No network I/O."""
 
 from languages import L
 import ocr_languages as ocr_lang

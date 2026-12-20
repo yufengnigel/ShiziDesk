@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "ShiziDesk · 拾字 OCR",
-  "version": "2.3.0",
+  "name": "GlyphSkiff OCR · 映字舟",
+  "version": "2.3.1",
   "description": "__MSG_description__",
   "default_locale": "en",
   "minimum_chrome_version": "110",

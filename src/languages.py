@@ -1,4 +1,4 @@
-"""Language choices for ShiziDesk. Keep display text separate from stored identifiers."""
+"""Language choices for GlyphSkiff. Keep display text separate from stored identifiers."""
 
 from pathlib import Path
 import json
@@ -62,7 +62,7 @@ def select(code, app=None):
         directory = str(packaged)
     if _qt.load("qtbase_" + qt_code, directory):
         app.installTranslator(_qt)
-    app.setApplicationName(L("拾字 OCR"))
+    app.setApplicationName(L("映字舟 OCR"))
 
 
 def initial(prefs, system):

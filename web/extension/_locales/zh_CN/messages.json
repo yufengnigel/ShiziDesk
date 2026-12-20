@@ -3,13 +3,13 @@
     "message": "框选网页或右键识别图片，文字提取在本机完成。"
   },
   "area": {
-    "message": "拾字 · 框选识别"
+    "message": "映字舟 · 框选识别"
   },
   "image": {
-    "message": "拾字 · 识别图片文字"
+    "message": "映字舟 · 识别图片文字"
   },
   "open": {
-    "message": "打开拾字工作台"
+    "message": "打开映字舟工作台"
   },
   "drag": {
     "message": "拖动框选文字 · Esc 取消"

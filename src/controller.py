@@ -381,7 +381,7 @@ class Features:
         if not items or not items[0] or not items[0].result.get("text"):
             return self.say(L("没有可导出的内容。"))
         path = QFileDialog.getSaveFileName(
-            self, L("导出结构化 Word"), L("拾字文档.docx"), "Word (*.docx)"
+            self, L("导出结构化 Word"), L("映字舟文档.docx"), "Word (*.docx)"
         )[0]
         if path:
             try:
@@ -402,7 +402,7 @@ class Features:
             return self.say(L("选区太小，请重新框选大一些的区域。"))
         path = ""
         if act in ("mp4", "gif"):
-            name = L("拾字-") + QDateTime.currentDateTime().toString("yyyyMMdd-HHmmss") + "." + act
+            name = L("映字舟-") + QDateTime.currentDateTime().toString("yyyyMMdd-HHmmss") + "." + act
             path = QFileDialog.getSaveFileName(
                 None, L("选择录制文件"), name, act.upper() + " (*." + act + ")"
             )[0]

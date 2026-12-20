@@ -155,18 +155,18 @@ public final class Main extends Activity {
                 cleanUpShot();
                 shot=ShotProvider.create();
                 Intent intent=new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT,shot).addFlags(GRANT);
-                intent.setClipData(ClipData.newRawUri("ShiziDesk",shot));
+                intent.setClipData(ClipData.newRawUri("GlyphSkiff",shot));
                 launch(intent,PHOTO);
             });
         }
         @JavascriptInterface public void copy(String value) {
-            runOnUiThread(()->getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("ShiziDesk",value)));
+            runOnUiThread(()->getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("GlyphSkiff",value)));
         }
         @JavascriptInterface public void save(String value) {
             runOnUiThread(()->{
                 exportText=value;
                 launch(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("text/plain").putExtra(Intent.EXTRA_TITLE,"ShiziDesk.txt"),SAVE);
+                    .setType("text/plain").putExtra(Intent.EXTRA_TITLE,"GlyphSkiff.txt"),SAVE);
             });
         }
     }

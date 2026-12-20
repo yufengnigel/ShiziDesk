@@ -62,12 +62,12 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           .venv/bin/python tools/build_launcher.py
-          plutil -lint ShiziDesk.app/Contents/Info.plist
-          test -s ShiziDesk.app/Contents/Resources/ShiziDesk.icns
-          ShiziDesk.app/Contents/MacOS/ShiziDesk --version | grep -F 'ShiziDesk OCR'
+          plutil -lint GlyphSkiff.app/Contents/Info.plist
+          test -s GlyphSkiff.app/Contents/Resources/GlyphSkiff.icns
+          GlyphSkiff.app/Contents/MacOS/GlyphSkiff --version | grep -F 'GlyphSkiff OCR'
       - name: Validate the Linux desktop entry
         if: runner.os == 'Linux'
         run: |
           .venv/bin/python tools/build_launcher.py
-          desktop-file-validate ShiziDesk.desktop
-          .venv/bin/python src/main.py --version | grep -F 'ShiziDesk OCR'
+          desktop-file-validate GlyphSkiff.desktop
+          .venv/bin/python src/main.py --version | grep -F 'GlyphSkiff OCR'

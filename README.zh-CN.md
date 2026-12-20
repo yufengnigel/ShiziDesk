@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/icon.png" width="84" height="84" alt="ShiziDesk">
+  <img src="docs/icon.png" width="84" height="84" alt="GlyphSkiff">
 </p>
 
-<h1 align="center">ShiziDesk OCR · 拾字</h1>
+<h1 align="center">映字舟 OCR · GlyphSkiff</h1>
 
 <p align="center">
   <strong>把截图、扫描件和 PDF 变成可编辑的文字与表格。</strong><br>
@@ -23,20 +23,20 @@
   <a href="docs/languages.md#deutsch">Deutsch</a>
 </p>
 
-[快速开始](#快速开始) · [平台支持](#平台支持) · [语言与模型](docs/languages.md) · [命令行与本机 API](docs/api.md) · [更新记录](CHANGELOG.md)
+[快速开始](#快速开始) · [平台支持](#平台支持) · [语言与模型](docs/languages.md) · [命令行与本机 API](docs/api.md) · [更新记录](CHANGELOG.md) · [旧版升级](docs/brand.md#中文说明)
 
 ## 选择使用方式
 
 | 平台 | 入口 | 适用场景 |
 | --- | --- | --- |
-| **网页版** | **[直接打开拾字](https://yufengnigel.github.io/ShiziDesk/)** | 拖入图片或粘贴截图即可识别、校对和复制，无需安装或注册。 |
-| Chrome / Edge | [下载扩展 ZIP](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.0/ShiziDesk-2.3.0-Chrome-Edge.zip) | 网页框选、右键识别图片。[解压加载方法](docs/clients.md#chrome-和-edge-扩展)。 |
-| Android 9+ | [下载测试 APK](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.0/ShiziDesk-2.3.0-Android-test.apk) | 拍照、从相册选图或从其他应用分享图片。[安装要求](docs/clients.md#android-测试版)。 |
+| **网页版** | **[直接打开映字舟](https://yufengnigel.github.io/ShiziDesk/)** | 拖入图片或粘贴截图即可识别、校对和复制，无需安装或注册。 |
+| Chrome / Edge | [下载扩展 ZIP](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.1/GlyphSkiff-2.3.1-Chrome-Edge.zip) | 网页框选、右键识别图片。[解压加载方法](docs/clients.md#chrome-和-edge-扩展)。 |
+| Android 9+ | [下载测试 APK](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.1/GlyphSkiff-2.3.1-Android-test.apk) | 拍照、从相册选图或从其他应用分享图片。[安装要求](docs/clients.md#android-测试版)。 |
 | Windows / macOS / Linux | [安装桌面版](#快速开始) | 截图、PDF、二维码、表格、Office 导出、批量处理和本机 API。 |
 
-图片在本机处理。网页版首次使用时下载所选模型，扩展和 Android 测试包已含全部识别语言。[使用说明与隐私](docs/clients.md#使用说明) · [下载与校验](https://github.com/yufengnigel/ShiziDesk/releases/tag/v2.3.0)
+图片在本机处理。网页版首次使用时下载所选模型，扩展和 Android 测试包已含全部识别语言。[使用说明与隐私](docs/clients.md#使用说明) · [下载与校验](https://github.com/yufengnigel/ShiziDesk/releases/tag/v2.3.1)
 
-![拾字 OCR 将左侧的设备配件报价单识别为右侧可编辑的五列表格](docs/workbench.png)
+![映字舟 OCR 将左侧的设备配件报价单识别为右侧可编辑的五列表格](docs/workbench.png)
 
 ## 桌面版功能
 
@@ -80,9 +80,9 @@ py -3.12 -m venv .venv
 
 | 系统 | 已测试架构 | 截图方式 | 可在本机生成 |
 | --- | --- | --- | --- |
-| [macOS](docs/install.md#macos) | Apple 芯片、Intel | 窗口内按 `F6`，首次截图需允许录屏 | `ShiziDesk.app` |
-| [Windows](docs/install.md#windows) | x64 | 全局快捷键 `Ctrl+Alt+X`，冲突时尝试 `Ctrl+Alt+Shift+X` | `ShiziDesk.exe` |
-| [Ubuntu Linux](docs/install.md#linux) | x64、ARM64 | X11 窗口内按 `F6`，Wayland 用系统截图后粘贴 | `ShiziDesk.desktop` |
+| [macOS](docs/install.md#macos) | Apple 芯片、Intel | 窗口内按 `F6`，首次截图需允许录屏 | `GlyphSkiff.app` |
+| [Windows](docs/install.md#windows) | x64 | 全局快捷键 `Ctrl+Alt+X`，冲突时尝试 `Ctrl+Alt+Shift+X` | `GlyphSkiff.exe` |
+| [Ubuntu Linux](docs/install.md#linux) | x64、ARM64 | X11 窗口内按 `F6`，Wayland 用系统截图后粘贴 | `GlyphSkiff.desktop` |
 
 [自动测试](https://github.com/yufengnigel/ShiziDesk/actions/workflows/desktop.yml)覆盖合成图片与 PDF 识别、二维码解码、离屏界面交互等。系统录屏授权、多显示器截图与录制效果需要在真实桌面环境验证。自动吸附窗口与自动滚动使用 Windows 专用接口，macOS 和 X11 可手动滚动拼接。
 
@@ -109,3 +109,5 @@ GitHub 桌面版提供源码。安装依赖后可[生成桌面启动器](docs/in
 ## 许可
 
 自有源码采用 [MIT 许可](LICENSE)。依赖、字体、模型及推理工具适用[各自的许可](THIRD_PARTY.md)。
+
+[名称变更、升级与版权反馈](docs/brand.md#中文说明)

@@ -3,13 +3,13 @@
     "message": "Read screenshots and images locally in your browser."
   },
   "area": {
-    "message": "Select an area with ShiziDesk"
+    "message": "Select an area with GlyphSkiff"
   },
   "image": {
-    "message": "Read image with ShiziDesk"
+    "message": "Read image with GlyphSkiff"
   },
   "open": {
-    "message": "Open ShiziDesk"
+    "message": "Open GlyphSkiff"
   },
   "drag": {
     "message": "Drag to select · Esc to cancel"

@@ -3,13 +3,13 @@
     "message": "Reconoce texto de imágenes y capturas en tu dispositivo."
   },
   "area": {
-    "message": "Seleccionar área con ShiziDesk"
+    "message": "Seleccionar área con GlyphSkiff"
   },
   "image": {
-    "message": "Leer imagen con ShiziDesk"
+    "message": "Leer imagen con GlyphSkiff"
   },
   "open": {
-    "message": "Abrir ShiziDesk"
+    "message": "Abrir GlyphSkiff"
   },
   "drag": {
     "message": "Arrastra para seleccionar · Esc para cancelar"

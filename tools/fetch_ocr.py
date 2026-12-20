@@ -11,7 +11,7 @@ import ocr_languages as ocr
 
 def main():
     languages.select("en")
-    parser = argparse.ArgumentParser(description="Download and verify ShiziDesk OCR models")
+    parser = argparse.ArgumentParser(description="Download and verify GlyphSkiff OCR models")
     parser.add_argument("languages", nargs="+", choices=[*ocr.LANGUAGES, "all"])
     codes = parser.parse_args().languages
     done = set()

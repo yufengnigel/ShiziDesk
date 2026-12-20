@@ -30,6 +30,9 @@ const rows = {
   sample3: '书页摘录|書頁摘錄|Book excerpt|本の一節|책 발췌|Fragmento|Extrait de livre|Buchauszug',
   private:
     '图片和文字留在当前设备|圖片與文字留在目前裝置|Images and text stay on this device|画像と文字は端末内で処理されます|이미지와 텍스트는 기기 내에서 처리됩니다|Las imágenes y el texto se quedan en este dispositivo|Les images et le texte restent sur cet appareil|Bilder und Texte bleiben auf diesem Gerät',
+  licenseError:
+    '无法读取许可文件。|無法讀取授權檔案。|Could not load licenses.|ライセンスを読み込めませんでした。|라이선스를 불러올 수 없습니다.|No se pudieron cargar las licencias.|Impossible de charger les licences.|Lizenzen konnten nicht geladen werden.',
+  retryLicenses: '重试|重試|Retry|再試行|다시 시도|Reintentar|Réessayer|Erneut versuchen',
   notices: '开源许可|開源授權|Licenses|ライセンス|라이선스|Licencias|Licences|Lizenzen',
   original: '原图|原圖|Source|原画像|원본|Original|Original|Original',
   result: '识别结果|辨識結果|Text|認識結果|인식 결과|Resultado|Résultat|Ergebnis',

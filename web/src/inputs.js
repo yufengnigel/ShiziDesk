@@ -59,7 +59,7 @@ export async function save(text) {
   }
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob(['\uFEFF', text], { type: 'text/plain;charset=utf-8' }))
-  link.download = 'ShiziDesk.txt'
+  link.download = 'GlyphSkiff.txt'
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 30000)
 }

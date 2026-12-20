@@ -253,7 +253,7 @@ class LocalAPI:
                     return self.answer(
                         200,
                         {
-                            "version": "2.2.0",
+                            "version": "2.3.1",
                             "engine": (ocr_languages.pack(ocr_languages.ACTIVE) or {}).get(
                                 "file", "PP-OCRv4"
                             ),

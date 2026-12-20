@@ -3,10 +3,10 @@ using System.IO;
 using System.Diagnostics;
 using System.Windows.Forms;
 using System.Reflection;
-[assembly: AssemblyTitle("拾字 OCR")]
-[assembly: AssemblyProduct("拾字 OCR")]
-[assembly: AssemblyVersion("2.2.0.0")]
-[assembly: AssemblyFileVersion("2.2.0.0")]
+[assembly: AssemblyTitle("映字舟 OCR")]
+[assembly: AssemblyProduct("映字舟 OCR")]
+[assembly: AssemblyVersion("2.3.1.0")]
+[assembly: AssemblyFileVersion("2.3.1.0")]
 class Launcher {
     static string LaunchError() {
         var culture = System.Globalization.CultureInfo.CurrentUICulture;
@@ -40,7 +40,7 @@ class Launcher {
             }
             return 0;
         }catch {
-            if(!check)MessageBox.Show(LaunchError(),"ShiziDesk OCR",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            if(!check)MessageBox.Show(LaunchError(),"GlyphSkiff OCR",MessageBoxButtons.OK,MessageBoxIcon.Warning);
             return 1;
         }
     }

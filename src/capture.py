@@ -124,7 +124,7 @@ class Capture(QWidget):
     def __init__(self, im, geo, dpr=1, windows=(), edit=False):
         super().__init__(None, Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint | Qt.Tool)
         self.setAttribute(Qt.WA_DeleteOnClose)
-        self.setWindowTitle(L("拾字 · 选取区域"))
+        self.setWindowTitle(L("映字舟 · 选取区域"))
         self.orig = im
         self.orig.setDevicePixelRatio(1)
         self.geo = QRect(geo)
