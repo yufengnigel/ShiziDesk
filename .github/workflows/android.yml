@@ -28,11 +28,17 @@ jobs:
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
           git -C web/dist rev-parse HEAD
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "emulator" "system-images;android-35;google_apis;x86_64" > /tmp/sdk.log
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "emulator" "system-images;android-35;google_apis;x86_64" > /tmp/sdk.log
           python3 android/build.py
       - name: Start an isolated Android 15 emulator
         run: |
-          sudo setfacl -m u:"$(id -un)":rw /dev/kvm
+          if [ ! -w /dev/kvm ]; then
+            sudo chgrp "$(id -gn)" /dev/kvm
+            sudo chmod g+rw /dev/kvm
+          fi
           echo no | avdmanager create avd --name ocr --package "system-images;android-35;google_apis;x86_64" --device pixel_6
           "$ANDROID_HOME/emulator/emulator" -avd ocr -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back virtualscene -memory 3072 >/tmp/emulator.log 2>&1 &
           timeout 240 adb wait-for-device
@@ -48,7 +54,7 @@ jobs:
         if: failure()
         run: |
           tail -n 20 /tmp/emulator.log || true
-          adb logcat -d -t 2500 | grep -E 'AndroidRuntime|chromium.*(ERROR|CONSOLE)|WebViewFactory|shizidesk.Main' | tail -n 45 || true
+          timeout 12 adb logcat -d -t 2500 | grep -E 'AndroidRuntime|chromium.*(ERROR|CONSOLE)|WebViewFactory|shizidesk.Main' | tail -n 45 || true
       - name: Stop the emulator
         if: always()
         run: timeout 10 adb emu kill || true
