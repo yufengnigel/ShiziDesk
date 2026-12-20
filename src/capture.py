@@ -170,9 +170,21 @@ class Capture(QWidget):
             tools,
             btn(L("撤销"), fn=self.undo, tip="⌘Z" if desktop.MAC else "Ctrl+Z", h=32),
             btn("", "close", self.cancel, tip=L("取消 · Esc"), h=32),
-            btn(L("保存"), "save", lambda: self.finish("save"), tip="Ctrl+S", h=32),
+            btn(
+                L("保存"),
+                "save",
+                lambda: self.finish("save"),
+                tip="⌘S" if desktop.MAC else "Ctrl+S",
+                h=32,
+            ),
             btn(L("贴图"), "pin", lambda: self.finish("pin"), tip=L("空格"), h=32),
-            btn(L("复制"), "copy", lambda: self.finish("copy"), tip="Ctrl+C", h=32),
+            btn(
+                L("复制"),
+                "copy",
+                lambda: self.finish("copy"),
+                tip="⌘C" if desktop.MAC else "Ctrl+C",
+                h=32,
+            ),
             btn(L("识字"), "capture", lambda: self.finish("ocr"), "primary", L("回车识字"), 32),
         )
         self.ok = tools.itemAt(tools.count() - 1).widget()
@@ -186,6 +198,10 @@ class Capture(QWidget):
             (L("智能擦除与修图"), "erase"),
             (L("中英原位翻译"), "translate"),
         ]:
+            if key == "scroll" and not desktop.WINDOWS:
+                continue
+            if key in ("manual", "scroll", "mp4", "gif") and desktop.wayland():
+                continue
             menu.addAction(title, lambda checked=False, k=key: self.finish(k))
         self.actions.setMenu(menu)
         tools.insertWidget(9, self.actions)

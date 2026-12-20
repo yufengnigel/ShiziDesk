@@ -562,5 +562,6 @@
   "系统截图后按 Ctrl+V": "Capture in OS, then Ctrl+V",
   "Wayland 下请用系统截图工具，再按 Ctrl+V 粘贴或导入图片。": "On Wayland, use your system screenshot tool, then paste with Ctrl+V or open the file.",
   "请在系统设置中允许录屏，然后重启应用。也可用 ⌃⇧⌘4 截图后粘贴。": "Allow screen recording in System Settings and restart. Or capture with ⌃⇧⌘4 and paste.",
-  "拖动框选  ·  Ctrl+A 全屏  ·  Esc 取消": "Drag to select · Ctrl+A Full screen · Esc Cancel"
+  "拖动框选  ·  Ctrl+A 全屏  ·  Esc 取消": "Drag to select · Ctrl+A Full screen · Esc Cancel",
+  "粘贴截图": "Paste screenshot"
 }

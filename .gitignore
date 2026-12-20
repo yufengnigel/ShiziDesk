@@ -15,6 +15,8 @@ evidence/
 *.zip
 *.7z
 *.exe
+/ShiziDesk.app/
+/ShiziDesk.desktop
 *.dll
 *.pdb
 *.ico

@@ -562,5 +562,6 @@
   "系统截图后按 Ctrl+V": "Captura y pulsa Ctrl+V",
   "Wayland 下请用系统截图工具，再按 Ctrl+V 粘贴或导入图片。": "En Wayland, captura con el sistema y pulsa Ctrl+V o abre la imagen.",
   "请在系统设置中允许录屏，然后重启应用。也可用 ⌃⇧⌘4 截图后粘贴。": "Permite grabar la pantalla y reinicia la app, o captura con ⌃⇧⌘4 y pega.",
-  "拖动框选  ·  Ctrl+A 全屏  ·  Esc 取消": "Arrastra · Ctrl+A Todo · Esc Cancelar"
+  "拖动框选  ·  Ctrl+A 全屏  ·  Esc 取消": "Arrastra · Ctrl+A Todo · Esc Cancelar",
+  "粘贴截图": "Pegar captura"
 }

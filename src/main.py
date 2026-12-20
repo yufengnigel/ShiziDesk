@@ -183,6 +183,9 @@ class Window(Features, QMainWindow):
             0,
         )
         self.shot = btn(L("  截图识别"), "capture", self.capture, "primary", h=44)
+        if desktop.wayland():
+            self.shot.setText(L("粘贴截图"))
+            self.shot.setToolTip(L("Wayland 下请用系统截图工具，再按 Ctrl+V 粘贴或导入图片。"))
         self.hottext = txt("", 11, GRAY)
         self.hottext.setAlignment(Qt.AlignCenter)
         self.files = btn(L("导入"), "file", self.open_files, "line", L("可多选图片和 PDF，Ctrl+O"), 36)
@@ -640,7 +643,11 @@ class Window(Features, QMainWindow):
         count = self.current.index(it) + 1
         status = L(status)
         if "等待" in it.status:
-            status = L("等待本机批量处理条件（可用内存 ≥ 8 GB，提交率 < 80%，队列空闲）")
+            status = (
+                L("等待本机批量处理条件（可用内存 ≥ 8 GB，提交率 < 80%，队列空闲）")
+                if desktop.WINDOWS
+                else L("等待批量队列")
+            )
         self.say(f"{count}/{len(self.current)}   {status}")
         if it is self.desk.item:
             self.desk.editor.setPlaceholderText(status + "…")
@@ -870,6 +877,10 @@ class Window(Features, QMainWindow):
             return
         if desktop.wayland():
             self.bring()
+            clipboard = QApplication.clipboard().mimeData()
+            if not self.test and clipboard and clipboard.hasImage() and kind in ("ocr", False):
+                self.paste()
+                return
             self.say(L("Wayland 下请用系统截图工具，再按 Ctrl+V 粘贴或导入图片。"))
             return
         if desktop.MAC and not self.test:
@@ -1232,6 +1243,9 @@ class Window(Features, QMainWindow):
 
 
 def start():
+    if sys.argv[1:] == ["--version"]:
+        print("ShiziDesk OCR 2.2.0")
+        return 0
     if "--self-test" in sys.argv:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
     app = QApplication(sys.argv)

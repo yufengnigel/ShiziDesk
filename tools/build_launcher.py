@@ -1,15 +1,90 @@
-"""Compile the optional Windows launcher for the current source checkout."""
+"""Compile the optional desktop launcher for the current source checkout."""
 
 import os
+import plistlib
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
 
+def build_mac(root):
+    """Create a Finder launcher alongside the checkout. Do not embed third-party binaries."""
+    from PIL import Image
+
+    target = root / "ShiziDesk.app"
+    if target.exists():
+        raise SystemExit("ShiziDesk.app already exists. Move it aside before rebuilding.")
+    with TemporaryDirectory(dir=root) as work:
+        app = Path(work) / target.name
+        contents = app / "Contents"
+        bin_dir = contents / "MacOS"
+        resources = contents / "Resources"
+        bin_dir.mkdir(parents=True)
+        resources.mkdir()
+        with Image.open(root / "docs/icon.png") as icon:
+            icon.save(resources / "ShiziDesk.icns", format="ICNS")
+        manifest = {
+            "CFBundleExecutable": "ShiziDesk",
+            "CFBundleName": "ShiziDesk",
+            "CFBundleDisplayName": "ShiziDesk OCR",
+            "CFBundleIconFile": "ShiziDesk.icns",
+            "CFBundleIdentifier": "io.github.yufengnigel.ShiziDesk",
+            "CFBundleVersion": "2.2.0",
+            "CFBundleShortVersionString": "2.2.0",
+            "CFBundlePackageType": "APPL",
+            "LSMinimumSystemVersion": "14.0",
+            "NSHighResolutionCapable": True,
+        }
+        (contents / "Info.plist").write_bytes(plistlib.dumps(manifest))
+        entry = bin_dir / "ShiziDesk"
+        entry.write_text(
+            """#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../../.."
+exec "$PWD/.venv/bin/python" -B "$PWD/src/main.py" "$@"
+""",
+            encoding="utf8",
+            newline="\n",
+        )
+        entry.chmod(0o755)
+        app.rename(target)
+    print(target.name)
+
+
+def build_linux(root):
+    """Create a freedesktop launcher bound to this checkout and interpreter."""
+
+    def quoted(path):
+        # Desktop entries handle string escapes first, then Exec argument escapes.
+        value = str(path).replace("%", "%%")
+        for char in ("\\", '"', "$", chr(96)):
+            value = value.replace(char, "\\" + char)
+        return '"' + value.replace("\\", "\\\\") + '"'
+
+    if any(c in str(root) for c in "\n\r\t"):
+        raise SystemExit("Use a folder without control characters.")
+    entry = root / "ShiziDesk.desktop"
+    icon = str(root / "docs/icon.png").replace("\\", "\\\\")
+    with entry.open("x", encoding="utf8", newline="\n") as stream:
+        stream.write(
+            "[Desktop Entry]\nType=Application\nName=ShiziDesk OCR\nName[zh_CN]=拾字 OCR\n"
+            f"Exec={quoted(root / '.venv/bin/python')} -B {quoted(root / 'src/main.py')}\n"
+            f"Icon={icon}\nTerminal=false\nCategories=Office;Scanning;\n"
+        )
+    entry.chmod(0o755)
+    print(entry.name)
+
+
 def build():
     root = Path(__file__).resolve().parents[1]
     venv = root / ".venv"
+    if sys.platform == "darwin" or sys.platform.startswith("linux"):
+        if Path(sys.prefix).resolve() != venv or not (venv / "bin/python").is_file():
+            raise SystemExit("Use .venv/bin/python tools/build_launcher.py from this project.")
+        if sys.platform == "darwin":
+            return build_mac(root)
+        return build_linux(root)
     if Path(sys.prefix).resolve() != venv or not (venv / "Scripts/pythonw.exe").is_file():
         raise SystemExit(r"请先创建环境，然后执行 .\.venv\Scripts\python.exe tools\build_launcher.py")
     csc = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"

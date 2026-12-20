@@ -117,6 +117,8 @@ class Preferences(QDialog):
         self.hot.addItem(L("关闭"), "关闭")
         self.hot.setCurrentIndex(max(0, self.hot.findData(w.hot)))
         label = L("全局截图快捷键") if desktop.WINDOWS else L("窗口截图快捷键")
+        if desktop.wayland():
+            label = L("粘贴截图")
         add(col, add(horizontal(), txt(label), 0, self.hot))
         if w.active_hot != w.hot and w.active_hot != "关闭":
             add(col, txt(L("首选快捷键被占用，本次正在使用 ") + w.active_hot, 12, "#a65617"))
