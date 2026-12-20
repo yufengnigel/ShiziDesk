@@ -1,4 +1,30 @@
-# 命令行与本机 API
+# CLI and local API · 命令行与本机 API
+
+[Installation](install.md) · [Language codes](languages.md#ocr-language-codes) · [中文](#单文件命令行)
+
+## Command line
+
+From the project root, pass an input image or PDF followed by a new output path. PDF pages start at 1. A `.txt` output contains text only. Other extensions receive JSON with text, bounding boxes, tables and QR results.
+
+```sh
+.venv/bin/python src/core.py --page 2 --profile standard report.pdf page-2.json
+.venv/bin/python tools/fetch_ocr.py ja
+.venv/bin/python src/core.py --lang ja page.png japanese.json
+```
+
+On Windows see the PowerShell commands below. The CLI defaults to `zh` (Chinese and English). Neither CLI nor API downloads a missing model during recognition.
+
+## Local service
+
+Start **Local API** in the sidebar. Use the port shown there on `127.0.0.1` and include `Authorization: Bearer <token>` in every request. The token changes when the service restarts. Browser requests with an `Origin` header are rejected.
+
+| Endpoint | Input and result |
+| --- | --- |
+| `GET /v1/health` | Returns the version, engine, selected language, installed language codes and call count. |
+| `POST /v1/ocr` | Send `image` as Base64. Optional `language` overrides the selected language for this request. Optional `fields` lists field names separated by commas. |
+| `POST /v1/extract` | Send `text` and comma-separated `fields` to extract named values. |
+
+Send UTF-8 JSON with a total body size of at most 16,000,000 bytes, including Base64 and JSON overhead. Images must be PNG, JPEG, WebP or BMP, up to 16 megapixels. Use the [Python example](#使用-python-提取字段) below to enter the port and token at runtime.
 
 ## 单文件命令行
 

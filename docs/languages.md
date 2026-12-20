@@ -1,10 +1,12 @@
-# ShiziDesk OCR 2.1.0
+# ShiziDesk OCR · Languages
 
 [简体中文](#简体中文) · [繁體中文](#繁體中文) · [English](#english) · [日本語](#日本語) · [한국어](#한국어) · [Español](#español) · [Français](#français) · [Deutsch](#deutsch)
 
 ![The interface is in English and the selected OCR language is Japanese.](languages.png)
 
 ## 简体中文
+
+[安装与启动](../README.zh-CN.md#快速开始)
 
 在侧栏点击带有当前语言和 **OCR** 的按钮。分别选择 **界面语言** 和图片上的 **识别语言**，按需点击 **下载模型**，然后 **保存设置**。界面立即切换。已有文字保持原样，点击 **重新识别** 才会用新模型重读。首次启动按系统语言显示，未匹配时用英语。默认识别中文和英文，其他语种请手动选择。内置报价单示例始终使用中英模型。
 
@@ -14,7 +16,7 @@
 
 ## English
 
-[Install on Windows x64](../README.md#快速开始) using 64-bit Python 3.12. Click the language button marked **OCR** in the sidebar. Choose **Interface language** for the menus and **OCR language** for the text in your image. Click **Download model** if prompted, then **Save settings**. Use **Rescan** for an open image. The built-in example always uses Chinese and English. After setup, OCR runs offline.
+[Install on Windows, macOS or Linux](install.md) with 64-bit Python 3.12. Click the language button marked **OCR** in the sidebar. Choose **Interface language** for the menus and **OCR language** for the text in your image. Click **Download model** if prompted, then **Save settings**. Use **Rescan** for an open image. The built-in example always uses Chinese and English. After setup, OCR runs offline.
 
 ## 日本語
 
@@ -55,6 +57,15 @@ Klicken Sie in der Seitenleiste auf die Schaltfläche mit der aktuellen Sprache 
 
 From the project directory, install specific packs or all six. Languages sharing a model only require one download. The installer checks the SHA-256 digest against the [model manifest](../src/ocr-models.json). Downloads come from ModelScope. Images stay on your computer.
 
+On macOS and Linux use the Python interpreter in `.venv/bin`.
+
+```sh
+.venv/bin/python tools/fetch_ocr.py ja ko es
+.venv/bin/python tools/fetch_ocr.py all
+```
+
+On Windows use PowerShell.
+
 ```powershell
 .\.venv\Scripts\python.exe tools\fetch_ocr.py ja ko es
 .\.venv\Scripts\python.exe tools\fetch_ocr.py all
@@ -66,4 +77,4 @@ From the project directory, install specific packs or all six. Languages sharing
 .\.venv\Scripts\python.exe tests\ocr_samples.py
 ```
 
-The optional check uses one rendered line per language with Windows fonts including Microsoft YaHei, Microsoft JhengHei, Yu Gothic and Malgun Gothic. Install the corresponding supplemental fonts and all six packs before running it. A match on these samples does not predict accuracy on photos or handwriting. Keep Korean text upright. Local translation is available between Chinese and English with [separate models](models.md).
+On macOS and Linux run `.venv/bin/python tests/ocr_samples.py`. Install all six packs first. The optional check uses one rendered line per language. Its reference results use Windows fonts including Microsoft YaHei, Microsoft JhengHei, Yu Gothic and Malgun Gothic. Other fonts can change the output. A match on these samples does not predict accuracy on photos or handwriting. Keep Korean text upright. Local translation is available between Chinese and English with [separate models](models.md).

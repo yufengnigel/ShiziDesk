@@ -1,0 +1,54 @@
+name: Bug report · 问题反馈
+description: Report a reproducible OCR, installation or desktop problem.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic examples. Remove private documents, account details, tokens and working QR codes.
+        请使用合成样例，移除真实文档、账号、令牌和有效二维码。
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit · 版本
+      placeholder: "2.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform · 平台
+      options:
+        - Windows x64
+        - macOS Apple Silicon
+        - macOS Intel
+        - Linux x64
+        - Linux ARM64
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS, Python and desktop session · 系统与运行环境
+      placeholder: "Ubuntu 24.04, Python 3.12, Wayland"
+    validations:
+      required: true
+  - type: input
+    id: languages
+    attributes:
+      label: Interface and OCR languages · 界面与识别语言
+      placeholder: "English UI, Japanese OCR"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · 复现步骤
+      description: Include the smallest safe example that reproduces the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Expected and actual results · 预期与实际结果
+    validations:
+      required: true

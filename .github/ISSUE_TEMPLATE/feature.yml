@@ -1,0 +1,22 @@
+name: Feature request · 功能建议
+description: Describe a task that ShiziDesk could make easier.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do? · 使用场景
+      description: Mention your platform and document language if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What outcome would help? · 期望效果
+    validations:
+      required: true
+  - type: textarea
+    id: alternative
+    attributes:
+      label: Current workaround · 当前处理方式
+      description: Please use examples without sensitive data.

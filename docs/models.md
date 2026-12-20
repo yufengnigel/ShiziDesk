@@ -1,6 +1,6 @@
 # 可选模型
 
-基础 OCR 使用 `rapidocr-onnxruntime` 安装包中的识别权重，二维码使用 ZXing-C++ 与 OpenCV。完成[快速开始](../README.md#快速开始)后即可使用这两项功能。
+基础 OCR 使用 `rapidocr-onnxruntime` 安装包中的识别权重，二维码使用 ZXing-C++ 与 OpenCV。完成[快速开始](../README.zh-CN.md#快速开始)后即可使用这两项功能。
 
 其他模型按需安装。下列路径均相对于项目根目录，`models` 与 `src` 同级。可以只安装某一项或某一个翻译方向。模型目录默认不提交到 Git。
 
@@ -16,11 +16,17 @@ models/
 │       └── shared_vocabulary.json
 ├── zh_en/                  # 目录结构与 en_zh 相同
 └── vision/
-    ├── llama-mtmd-cli.exe
-    ├── *.dll               # 对应版本的 CPU 运行库
+    ├── llama-mtmd-cli.exe   # macOS / Linux 使用 llama-mtmd-cli
+    ├── *.dll                # macOS / Linux 使用对应平台的运行库
     ├── PaddleOCR-VL-1.5.gguf
     └── PaddleOCR-VL-1.5-mmproj.gguf
 ```
+
+## Model setup
+
+The base installation covers Chinese, English and QR codes. Use the language selector or run `.venv/bin/python tools/fetch_ocr.py all` on macOS or Linux to install the six optional recognition models. Windows commands are below. See the [language table](languages.md#ocr-language-codes) to install only the packs you need.
+
+Translation and image repair use separate files. For document vision, supply the platform-specific CPU build of `llama-mtmd-cli` and its libraries under `models/vision`. On Windows the executable is `llama-mtmd-cli.exe`. The GGUF files can be selected in **Models**. Optional vision and translation runtimes are outside the cross-platform test suite.
 
 ## 识别语言
 
@@ -47,7 +53,7 @@ models/
 
 ## 视觉识别
 
-1. 从 [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13519) 获取 Windows CPU x64 版。参考版本为 `b13519`。把 `llama-mtmd-cli.exe` 和同一发行包的配套 DLL 放在 `models/vision` 中。
+1. 从 [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13519) 获取适用于本机架构的 CPU 版本。参考版本为 `b13519`。Windows 将 `llama-mtmd-cli.exe` 和同一发行包的配套 DLL 放入 `models/vision`。macOS 和 Linux 在这里使用同名无扩展名的可执行文件及配套运行库。
 2. 从 [PaddleOCR-VL-1.5-GGUF 官方文件列表](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.5-GGUF/tree/cc977c16989848c264d813ec1705cb181b7a21ee) 获取同一版本的语言模型和 `mmproj` 文件。按上面的文件名保存。也可以在 **模型 → 选择 GGUF 目录** 中指定这两个文件所在的本机目录。程序始终从默认的 `models/vision` 启动推理工具。
 3. 打开一张文档图，在 **视觉识别** 中选择任务。该模式使用 CPU，处理较大图片可能需要更长时间。若推理超时，可缩小选区再试。
 
