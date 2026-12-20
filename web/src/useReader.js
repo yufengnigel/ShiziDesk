@@ -83,15 +83,15 @@ export function useReader() {
       input.current.processing = false
     }
     try {
-      const image = await prepare(blob, rotate)
+      const image = await prepare(await blob, rotate)
       if (ticket !== serial.current) return
       input.current = image
       setSource({ ...image, url: URL.createObjectURL(image.file) })
       await start(image, lang.current)
-    } catch {
+    } catch (error) {
       if (ticket === serial.current) {
         setStage({})
-        setError('badFile')
+        setError(error?.message === 'noPaste' ? 'noPaste' : 'badFile')
       }
     }
   }

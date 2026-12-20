@@ -2,6 +2,10 @@
 
 [MIT 许可](LICENSE)适用于拾字 OCR 的自有源码。仓库通过 [requirements.txt](requirements.txt) 声明 Python 依赖，模型、第三方可执行文件和运行库由使用者另行安装。以下链接便于查找上游说明。分发含依赖的可执行程序时，请逐一核对实际版本附带的许可、署名与再分发条件，保留相应文件。
 
+## 网页、扩展和 Android
+
+三端的识别资源来自 [RapidOCR 模型许可与署名声明](https://github.com/RapidAI/RapidOCR/blob/main/python/MODEL_LICENSES.md)涵盖的 PP-OCR ONNX 模型。随包保留 [原始声明](web/licenses/rapidocr-models.txt)、Apache 2.0 许可及来源，模型权重未改动，字符表由内嵌元数据导出。浏览器使用 [ONNX Runtime Web](https://github.com/microsoft/onnxruntime/tree/v1.23.2/js/web)、React、React DOM、Scheduler 和 Lucide。构建时合并对应的[许可文件](web/licenses)及 npm 包内的原始声明，输出为 `notices.txt`，可在客户端“开源许可”中阅读。[依赖锁定文件](web/package-lock.json)记录前端依赖。Android 调用系统相机、文件选择器和 WebView。
+
 ## 基础依赖
 
 | 功能 | 上游与许可线索 |

@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>把截图、扫描件和 PDF 变成可编辑的文字与表格。</strong><br>
-  Windows、macOS 和 Linux 本地识别 · 8 种界面语言 · 24 种 OCR 语言
+  网页、桌面、浏览器扩展和 Android 本机识别 · 8 种界面语言 · 24 种 OCR 语言
 </p>
 
 <p align="center">
@@ -25,9 +25,20 @@
 
 [快速开始](#快速开始) · [平台支持](#平台支持) · [语言与模型](docs/languages.md) · [命令行与本机 API](docs/api.md) · [更新记录](CHANGELOG.md)
 
+## 选择使用方式
+
+| 平台 | 入口 | 适用场景 |
+| --- | --- | --- |
+| **网页版** | **[直接打开拾字](https://yufengnigel.github.io/ShiziDesk/)** | 拖入图片或粘贴截图即可识别、校对和复制，无需安装或注册。 |
+| Chrome / Edge | [下载扩展 ZIP](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.0/ShiziDesk-2.3.0-Chrome-Edge.zip) | 网页框选、右键识别图片。[解压加载方法](docs/clients.md#chrome-和-edge-扩展)。 |
+| Android 9+ | [下载测试 APK](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.0/ShiziDesk-2.3.0-Android-test.apk) | 拍照、从相册选图或从其他应用分享图片。[安装要求](docs/clients.md#android-测试版)。 |
+| Windows / macOS / Linux | [安装桌面版](#快速开始) | 截图、PDF、二维码、表格、Office 导出、批量处理和本机 API。 |
+
+图片在本机处理。网页版首次使用时下载所选模型，扩展和 Android 测试包已含全部识别语言。[使用说明与隐私](docs/clients.md#使用说明) · [下载与校验](https://github.com/yufengnigel/ShiziDesk/releases/tag/v2.3.0)
+
 ![拾字 OCR 将左侧的设备配件报价单识别为右侧可编辑的五列表格](docs/workbench.png)
 
-## 主要功能
+## 桌面版功能
 
 - **截图取字与校对**。框选区域、拖入图片或导入 PDF，直接在原图上选字。识别结果可以合并断行、逐格校对，导出为 Excel、Word、Markdown 或纯文本。
 - **二维码识别**。单独扫码时显示解码内容，图片中的正文与二维码分开保留。程序不会自动打开识别出的链接。
@@ -75,7 +86,7 @@ py -3.12 -m venv .venv
 
 [自动测试](https://github.com/yufengnigel/ShiziDesk/actions/workflows/desktop.yml)覆盖合成图片与 PDF 识别、二维码解码、离屏界面交互等。系统录屏授权、多显示器截图与录制效果需要在真实桌面环境验证。自动吸附窗口与自动滚动使用 Windows 专用接口，macOS 和 X11 可手动滚动拼接。
 
-GitHub 发布包提供源码。安装依赖后可[生成桌面启动器](docs/install.md#launchers)，请保留同一目录下的 `.venv` 和 `src`。
+GitHub 桌面版提供源码。安装依赖后可[生成桌面启动器](docs/install.md#launchers)，请保留同一目录下的 `.venv` 和 `src`。
 
 ## 语言和可选模型
 

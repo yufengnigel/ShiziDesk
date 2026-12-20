@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Turn screenshots, scans and PDFs into editable text and tables.</strong><br>
-  Local CPU inference on Windows, macOS and Linux · 8 interface languages · 24 OCR languages
+  On-device OCR for web, desktop, browser extensions and Android · 8 interface languages · 24 OCR languages
 </p>
 
 <p align="center">
@@ -25,9 +25,20 @@
 
 [Get started](#get-started) · [Platform support](#platform-support) · [OCR languages](docs/languages.md) · [CLI and API](docs/api.md) · [Changelog](CHANGELOG.md)
 
+## Choose your app
+
+| Platform | Start here | What it does |
+| --- | --- | --- |
+| **Web** | **[Open ShiziDesk](https://yufengnigel.github.io/ShiziDesk/)** | Drop or paste a picture and edit the text. No account or installation required. |
+| Chrome / Edge | [Download extension ZIP](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.0/ShiziDesk-2.3.0-Chrome-Edge.zip) | Capture a region or right-click an image. [Load unpacked](docs/clients.md#chrome-and-edge). |
+| Android 9+ | [Download test APK](https://github.com/yufengnigel/ShiziDesk/releases/download/v2.3.0/ShiziDesk-2.3.0-Android-test.apk) | Use the system camera, pick a photo or share an image. [Requirements](docs/clients.md#android-test-apk). |
+| Windows / macOS / Linux | [Desktop setup](#get-started) | Screenshots, PDF, QR codes, editable tables, Office export, batch processing and a local API. |
+
+Images are processed on your device. The web version loads the selected models on first use. The extension and Android test package include all OCR languages. [Client guide and privacy](docs/clients.md) · [Release checksums](https://github.com/yufengnigel/ShiziDesk/releases/tag/v2.3.0)
+
 ![ShiziDesk showing a Chinese parts quote alongside its editable five-column table in the English interface](docs/workbench-en.png)
 
-## What you can do
+## Desktop features
 
 - **Check a document side by side.** Select text directly on the image, correct a table cell, then export to Excel, Word, Markdown or plain text.
 - **Read a QR code without opening its link.** Keep the decoded content separate from surrounding text.
@@ -75,7 +86,7 @@ py -3.12 -m venv .venv
 
 [Desktop checks](https://github.com/yufengnigel/ShiziDesk/actions/workflows/desktop.yml) run offline OCR on generated images and a PDF, decode QR codes and exercise the interface offscreen. Interactive capture, OS permissions and recording depend on the desktop session. Window snapping and automatic scrolling use Windows APIs. For macOS and X11 use manual scrolling.
 
-GitHub releases contain **source code**. [Build a local launcher](docs/install.md#launchers) after installing the dependencies. Keep the launcher, `src` and `.venv` together.
+Desktop releases contain **source code**. [Build a local launcher](docs/install.md#launchers) after installing the dependencies. Keep the launcher, `src` and `.venv` together.
 
 ## Models and privacy
 
@@ -85,7 +96,7 @@ GitHub releases contain **source code**. [Build a local launcher](docs/install.m
 
 ## Development
 
-See [Contributing](CONTRIBUTING.md) for tests and translation guidelines. [Report a bug](https://github.com/yufengnigel/ShiziDesk/issues/new/choose) with a small synthetic example.
+For the web, extension and Android builds, see [Build from source](docs/clients.md#build-from-source). See [Contributing](CONTRIBUTING.md) for tests and translation guidelines. [Report a bug](https://github.com/yufengnigel/ShiziDesk/issues/new/choose) with a small synthetic example.
 
 ## License
 

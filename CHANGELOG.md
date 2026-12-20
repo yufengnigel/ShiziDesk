@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.3.0](https://github.com/yufengnigel/ShiziDesk/compare/v2.2.0...v2.3.0)
+
+### Added
+
+- [ShiziDesk Web](https://yufengnigel.github.io/ShiziDesk/) runs image OCR with ONNX Runtime Web. It caches the app and the models used on this device.
+- A Manifest V3 extension lets Chrome and Edge users capture a region of the current page or read an image via the context menu.
+- An Android test APK accepts camera, gallery and shared images without requiring network access.
+- All three share an editable image workspace, 8 interface languages and 24 OCR language choices. [Setup, privacy and build instructions](docs/clients.md).
+
+Desktop code and its own version remain at 2.2.0. The new clients cover image-to-text workflows. Use the desktop app for PDF, QR codes, editable tables and Office export.
+
 ## [2.2.0](https://github.com/yufengnigel/ShiziDesk/compare/v2.1.0...v2.2.0)
 
 ### Added

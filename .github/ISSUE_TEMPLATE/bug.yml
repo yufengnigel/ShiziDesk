@@ -11,7 +11,7 @@ body:
     id: version
     attributes:
       label: Version or commit · 版本
-      placeholder: "2.2.0"
+      placeholder: "2.3.0 web / 2.2.0 desktop"
     validations:
       required: true
   - type: dropdown
@@ -24,14 +24,18 @@ body:
         - macOS Intel
         - Linux x64
         - Linux ARM64
+        - Web
+        - Chrome extension
+        - Edge extension
+        - Android APK
         - Other
     validations:
       required: true
   - type: input
     id: environment
     attributes:
-      label: OS, Python and desktop session · 系统与运行环境
-      placeholder: "Ubuntu 24.04, Python 3.12, Wayland"
+      label: Operating system, browser or runtime · 系统、浏览器或运行环境
+      placeholder: "Android 15, WebView 124 or Ubuntu 24.04, Python 3.12, Wayland"
     validations:
       required: true
   - type: input

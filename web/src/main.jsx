@@ -84,12 +84,12 @@ function Header({ ui, setUi, t }) {
 
 const sampleIcons = [NotebookPen, ListChecks, BookOpen]
 function Start({ t, r, pick, camera, compact }) {
-  async function paste() {
-    try {
-      r.open(await fromClipboard())
-    } catch {
-      r.setError('noPaste')
-    }
+  function paste() {
+    r.open(
+      fromClipboard().catch(() => {
+        throw Error('noPaste')
+      })
+    )
   }
   const mobile = compact || android
   return (
@@ -114,7 +114,7 @@ function Start({ t, r, pick, camera, compact }) {
         <h3>{t('examples')}</h3>
         <div>
           {sampleIcons.map((Icon, i) => (
-            <button key={i} onClick={async () => r.open(await demo(i, r.language))}>
+            <button key={i} onClick={() => r.open(demo(i, r.language))}>
               <span>
                 <Icon />
               </span>
