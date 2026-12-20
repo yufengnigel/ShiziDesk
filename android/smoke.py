@@ -27,12 +27,33 @@ def overview():
     ]
 
 
+def launcher_wait_target(nodes):
+    # A cold Pixel emulator can obscure the app with its own launcher ANR.
+    titles = {"Pixel Launcher isn't responding", "Pixel Launcher isn’t responding"}
+    if not any(value.strip() in titles for value, _ in nodes):
+        return None
+    return next((bounds for value, bounds in nodes if value.strip() == "Wait"), None)
+
+
+def tap_bounds(bounds):
+    x, y, r, b = map(int, re.findall(r"\d+", bounds))
+    shell("input", "tap", str((x + r) // 2), str((y + b) // 2))
+    time.sleep(2)
+
+
 def find(text, timeout=45):
     end = time.monotonic() + timeout
     last = []
+    waited_for_launcher = False
     while time.monotonic() < end:
         try:
             last = overview()
+            wait = launcher_wait_target(last)
+            if wait and not waited_for_launcher:
+                print("Waiting once for Pixel Launcher to respond")
+                waited_for_launcher = True
+                tap_bounds(wait)
+                continue
             for value, bounds in last:
                 if text.lower() in value.lower():
                     print("Found", text, repr(value[:130]))
@@ -45,9 +66,7 @@ def find(text, timeout=45):
 
 
 def tap(label):
-    x, y, r, b = map(int, re.findall(r"\d+", find(label)))
-    shell("input", "tap", str((x + r) // 2), str((y + b) // 2))
-    time.sleep(2)
+    tap_bounds(find(label))
 
 
 def start():
@@ -60,6 +79,7 @@ if shell("getprop", "ro.kernel.qemu") != "1":
 shell("settings", "put", "secure", "show_ime_with_hard_keyboard", "0")
 print(shell("dumpsys", "webviewupdate").splitlines()[:4])
 start()
+find("GlyphSkiff")
 tap("Meeting note")
 find("Design review", 100)
 print("Bundled OCR passed")
