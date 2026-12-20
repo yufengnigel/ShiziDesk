@@ -1,0 +1,133 @@
+"""Run one OCR page per Windows process so large documents release memory promptly."""
+
+from contextlib import contextmanager
+import ctypes
+import json
+import msvcrt
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+
+import psutil
+
+GIB = 1024**3
+
+
+class MemoryStatus(ctypes.Structure):
+    """Win32 MEMORYSTATUSEX, in bytes."""
+
+    _fields_ = [
+        ("length", ctypes.c_ulong),
+        ("load", ctypes.c_ulong),
+        ("ram", ctypes.c_ulonglong),
+        ("available", ctypes.c_ulonglong),
+        ("commit_limit", ctypes.c_ulonglong),
+        ("commit_free", ctypes.c_ulonglong),
+        ("address_space", ctypes.c_ulonglong),
+        ("address_free", ctypes.c_ulonglong),
+        ("reserved", ctypes.c_ulonglong),
+    ]
+
+
+def memory_ready():
+    state = MemoryStatus()
+    state.length = ctypes.sizeof(state)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(state)):
+        raise OSError("无法读取系统内存状态")
+    return state.available >= 8 * GIB and state.commit_free * 5 > state.commit_limit
+
+
+@contextmanager
+def reserve(checkpoint, stop):
+    """Share a byte-range lock across instances. Windows releases it on process exit."""
+    folder = Path(os.environ["LOCALAPPDATA"]) / "ShiziDeskOSS"
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / "queue.lock").open("a+b") as lock:
+        while True:
+            checkpoint()
+            if memory_ready():
+                lock.seek(0)
+                try:
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                except PermissionError:
+                    pass
+                else:
+                    break
+            stop.wait(2)
+        try:
+            yield
+        finally:
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def _run(args, stop):
+    limit = time.monotonic() + 120
+    with subprocess.Popen(
+        args,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    ) as process:
+        try:
+            while process.poll() is None:
+                if stop.wait(0.25):
+                    raise InterruptedError("任务已取消")
+                if process.poll() is not None:
+                    break
+                if time.monotonic() >= limit:
+                    raise TimeoutError("识别超时，请缩小图片或拆分页后重试")
+                try:
+                    worker = psutil.Process(process.pid)
+                    used = sum(
+                        p.memory_info().private for p in [worker, *worker.children(recursive=True)]
+                    )
+                except psutil.NoSuchProcess:
+                    continue
+                if used > 4 * GIB or not memory_ready():
+                    raise MemoryError("可用内存不足，当前页已停止")
+            return process.returncode
+        finally:
+            if process.poll() is None:
+                # A Windows virtual environment can use a launcher with a child interpreter.
+                try:
+                    children = psutil.Process(process.pid).children(recursive=True)
+                except psutil.NoSuchProcess:
+                    children = []
+                process.kill()
+                for child in reversed(children):
+                    try:
+                        child.kill()
+                    except psutil.NoSuchProcess:
+                        pass
+                process.wait()
+                if children:
+                    psutil.wait_procs(children, timeout=3)
+
+
+def recognize_page(source, page, profile, stop):
+    python = Path(sys.executable).with_name("python.exe")
+    script = Path(__file__).resolve().with_name("core.py")
+    args = [
+        python,
+        "-B",
+        script,
+        "--profile",
+        profile,
+        "--page",
+        str(page + 1),
+        "--",
+        Path(source).resolve(),
+    ]
+    with tempfile.TemporaryDirectory(prefix="shizidesk-") as scratch:
+        for attempt in range(2):
+            if stop.is_set():
+                raise InterruptedError("任务已取消")
+            destination = Path(scratch) / f"result-{attempt}.json"
+            if _run([*args, destination], stop) == 0 and destination.is_file():
+                return json.loads(destination.read_text(encoding="utf-8"))
+    raise ValueError("无法识别此页，请检查文件格式、尺寸和依赖安装情况")
