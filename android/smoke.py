@@ -63,13 +63,16 @@ start()
 tap("Meeting note")
 find("Design review", 100)
 print("Bundled OCR passed")
-for button, package in [("Gallery", "documentsui"), ("Camera", "camera")]:
+
+
+def check_action(button, package):
     start()
     tap(button)
     activity = shell("dumpsys", "activity", "activities")
     top = [l for l in activity.splitlines() if "topResumedActivity" in l or "mResumedActivity" in l]
     print("Opened", button, top[:2])
     assert any(package in item.lower() for item in top), button
+
 
 # Use a fresh MediaStore entry. No user files or external accounts are involved.
 picture = Image.new("RGB", (780, 150), "white")
@@ -107,6 +110,8 @@ print(
         "android.intent.action.SEND",
         "-t",
         "image/png",
+        "-d",
+        uri + "/" + match.group(1),
         "--grant-read-uri-permission",
         "--eu",
         "android.intent.extra.STREAM",
@@ -115,3 +120,12 @@ print(
 )
 find("Local sample 2026", 100)
 print("Android share and local OCR passed")
+
+# Finish the document picker before opening the camera. Leaving it on screen
+# can resume the system picker at the top of the app's task on a relaunch.
+check_action("Gallery", "documentsui")
+tap("shizi-ocr-fixture")
+find("Local sample 2026", 100)
+print("Gallery selection and OCR passed")
+check_action("Camera", "camera")
+print("System camera dispatch passed")
