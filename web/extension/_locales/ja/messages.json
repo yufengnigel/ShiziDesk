@@ -1,0 +1,17 @@
+{
+  "description": {
+    "message": "画像や画面の文字を端末上で読み取ります。"
+  },
+  "area": {
+    "message": "ShiziDesk で範囲を選択"
+  },
+  "image": {
+    "message": "ShiziDesk で画像を読み取る"
+  },
+  "open": {
+    "message": "ShiziDesk を開く"
+  },
+  "drag": {
+    "message": "ドラッグして選択 · Esc でキャンセル"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "description": {
+    "message": "Text aus Bildern und Bildschirmfotos lokal erkennen."
+  },
+  "area": {
+    "message": "Bereich mit ShiziDesk markieren"
+  },
+  "image": {
+    "message": "Bild mit ShiziDesk lesen"
+  },
+  "open": {
+    "message": "ShiziDesk öffnen"
+  },
+  "drag": {
+    "message": "Bereich ziehen · Esc zum Abbrechen"
+  }
+}

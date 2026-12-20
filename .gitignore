@@ -41,3 +41,15 @@ HANDOFF.md
 .idea/
 Thumbs.db
 Desktop.ini
+node_modules/
+*.apk
+*.jks
+*.keystore
+*.aab
+*.idsig
+*.class
+*.dex
+*.iml
+*.local
+local.properties
+.gradle/

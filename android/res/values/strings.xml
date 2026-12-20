@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">ShiziDesk OCR</string>
+    <string name="unavailable">Cannot open the image or complete this action. Try another image.</string>
+</resources>

@@ -1,0 +1,17 @@
+{
+  "description": {
+    "message": "框選網頁或右鍵辨識圖片，文字擷取在本機完成。"
+  },
+  "area": {
+    "message": "拾字 · 框選辨識"
+  },
+  "image": {
+    "message": "拾字 · 辨識圖片文字"
+  },
+  "open": {
+    "message": "開啟拾字工作台"
+  },
+  "drag": {
+    "message": "拖曳框選文字 · Esc 取消"
+  }
+}

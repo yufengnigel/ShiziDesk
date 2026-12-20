@@ -1,0 +1,54 @@
+name: Android OCR
+
+on:
+  workflow_dispatch:
+    inputs:
+      pages_commit:
+        description: Full commit of the gh-pages assets to test
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  device:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.pages_commit }}
+          path: web/dist
+          persist-credentials: false
+      - name: Verify the web assets, install SDK components and build with a temporary test key
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          git -C web/dist rev-parse HEAD
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "emulator" "system-images;android-35;google_apis;x86_64" > /tmp/sdk.log
+          python3 android/build.py
+      - name: Start an isolated Android 15 emulator
+        run: |
+          sudo setfacl -m u:"$(id -un)":rw /dev/kvm
+          echo no | avdmanager create avd --name ocr --package "system-images;android-35;google_apis;x86_64" --device pixel_6
+          "$ANDROID_HOME/emulator/emulator" -avd ocr -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back virtualscene -memory 3072 >/tmp/emulator.log 2>&1 &
+          timeout 240 adb wait-for-device
+          timeout 210 adb shell 'until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 2; done'
+          adb shell input keyevent 82
+          adb install release/*.apk
+      - name: Exercise local recognition, camera, picker and the Android share intent
+        run: |
+          python3 -m venv /tmp/qa
+          /tmp/qa/bin/python -m pip install --quiet pillow
+          /tmp/qa/bin/python -u android/smoke.py
+      - name: Emulator diagnostics
+        if: failure()
+        run: |
+          tail -n 20 /tmp/emulator.log || true
+          adb logcat -d -t 2500 | grep -E 'AndroidRuntime|chromium.*(ERROR|CONSOLE)|WebViewFactory|shizidesk.Main' | tail -n 45 || true
+      - name: Stop the emulator
+        if: always()
+        run: timeout 10 adb emu kill || true

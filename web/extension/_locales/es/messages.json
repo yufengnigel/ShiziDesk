@@ -1,0 +1,17 @@
+{
+  "description": {
+    "message": "Reconoce texto de imágenes y capturas en tu dispositivo."
+  },
+  "area": {
+    "message": "Seleccionar área con ShiziDesk"
+  },
+  "image": {
+    "message": "Leer imagen con ShiziDesk"
+  },
+  "open": {
+    "message": "Abrir ShiziDesk"
+  },
+  "drag": {
+    "message": "Arrastra para seleccionar · Esc para cancelar"
+  }
+}

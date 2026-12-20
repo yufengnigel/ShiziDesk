@@ -1,0 +1,10 @@
+ShiziDesk packages ONNX conversions from RapidAI/RapidOCR based on PaddlePaddle/PaddleOCR.
+License: Apache License 2.0. See the adjacent RapidOCR and PaddleOCR notices.
+Model files are unmodified. Character tables are extracted from ONNX metadata for CTC decoding.
+The source distribution records upstream URLs, filenames and SHA-256 in src/ocr-models.json
+and src/model-checks.json. The Chinese base pair is from rapidocr-onnxruntime 1.4.4.
+
+https://github.com/RapidAI/RapidOCR/blob/main/python/MODEL_LICENSES.md
+https://www.modelscope.cn/models/RapidAI/RapidOCR
+https://github.com/PaddlePaddle/PaddleOCR
+https://github.com/microsoft/onnxruntime/tree/v1.23.2/js/web

@@ -1,0 +1,17 @@
+{
+  "description": {
+    "message": "Read screenshots and images locally in your browser."
+  },
+  "area": {
+    "message": "Select an area with ShiziDesk"
+  },
+  "image": {
+    "message": "Read image with ShiziDesk"
+  },
+  "open": {
+    "message": "Open ShiziDesk"
+  },
+  "drag": {
+    "message": "Drag to select · Esc to cancel"
+  }
+}

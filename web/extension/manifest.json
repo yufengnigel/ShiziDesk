@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "ShiziDesk · 拾字 OCR",
+  "version": "2.3.0",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "minimum_chrome_version": "110",
+  "icons": { "128": "icon.png" },
+  "action": { "default_title": "__MSG_area__", "default_icon": "icon.png" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["activeTab", "scripting", "contextMenus"],
+  "commands": {
+    "select-area": {
+      "description": "__MSG_area__",
+      "suggested_key": { "default": "Alt+Shift+X", "mac": "MacCtrl+Shift+X" }
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self'; worker-src 'self'; img-src 'self' data: blob:; base-uri 'none'"
+  }
+}
