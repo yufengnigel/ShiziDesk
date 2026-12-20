@@ -1,4 +1,4 @@
-const VERSION = "511963e95af6f356", SHELL = ["index.html","icon.png","scan.svg","notices.txt","assets/index-ChzKhJot.js","assets/index-CN6UlJQ1.css"];
+const VERSION = "42fefe4167603433", SHELL = ["index.html","icon.png","scan.svg","notices.txt","assets/index-CN6UlJQ1.css","assets/index-DlzjyxFW.js"];
 // Scope the cache: github.io shares one origin across projects by the same owner.
 const base = new URL(self.registration.scope)
 const prefix = 'shizidesk:' + base.pathname + ':'
