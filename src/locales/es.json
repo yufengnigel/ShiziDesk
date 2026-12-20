@@ -165,7 +165,7 @@
   "兼容 OpenAI 的服务地址，含 /v1": "URL compatible con OpenAI, incluye /v1",
   "模型名称": "Nombre del modelo",
   "API 密钥（仅在本次运行中保留，本机服务可留空）": "Clave API de sesión, opcional en local",
-  "拾字 OCR   2.1.0   ·   Windows x64": "ShiziDesk OCR   2.1.0   ·   Windows x64",
+  "拾字 OCR   2.2.0   ·   {0}": "ShiziDesk OCR   2.2.0   ·   {0}",
   "保存设置": "Guardar",
   "仅限 HTTPS 或本机地址，请将密钥单独填写。": "Usa HTTPS o localhost. Introduce la clave aparte.",
   "按字段汇总": "Extraer campos",
@@ -224,7 +224,7 @@
   "请求失败，状态码 {0}，请检查服务地址、密钥或模型。": "HTTP {0}. Revisa la URL, la clave y el modelo.",
   "无法处理请求，请检查地址和接口响应格式。": "Revisa la URL y el formato de respuesta.",
   "连接失败，请检查网络与接口配置。": "Error de conexión. Revisa la red y el servicio.",
-  "拾字 OCR 2.1.0": "ShiziDesk OCR 2.1.0",
+  "拾字 OCR 2.2.0": "ShiziDesk OCR 2.2.0",
   "拾字": "ShiziDesk",
   "  截图识别": "  Capturar pantalla",
   "导入": "Abrir",
@@ -553,5 +553,14 @@
   "模型下载失败，请检查网络或手动安装。": "Error de descarga. Revisa la red o instala manualmente.",
   "模型校验失败": "Falló la verificación del modelo",
   "识别模型缺失，已切回中文和英文。": "Falta el modelo. Se usará chino e inglés.",
-  "关闭窗口": "Cerrar"
+  "关闭窗口": "Cerrar",
+  "请安装对应语言的字体，例如 Noto Sans CJK。": "Instala una fuente compatible, como Noto Sans CJK.",
+  "请安装可执行文件 models/vision/llama-mtmd-cli。": "Instala el ejecutable en models/vision/llama-mtmd-cli.",
+  "显示鼠标指针": "Mostrar puntero",
+  "窗口截图快捷键": "Atajo de captura en la ventana",
+  "窗口内 · {0}": "En la ventana · {0}",
+  "系统截图后按 Ctrl+V": "Captura y pulsa Ctrl+V",
+  "Wayland 下请用系统截图工具，再按 Ctrl+V 粘贴或导入图片。": "En Wayland, captura con el sistema y pulsa Ctrl+V o abre la imagen.",
+  "请在系统设置中允许录屏，然后重启应用。也可用 ⌃⇧⌘4 截图后粘贴。": "Permite grabar la pantalla y reinicia la app, o captura con ⌃⇧⌘4 y pega.",
+  "拖动框选  ·  Ctrl+A 全屏  ·  Esc 取消": "Arrastra · Ctrl+A Todo · Esc Cancelar"
 }

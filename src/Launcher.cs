@@ -5,8 +5,8 @@ using System.Windows.Forms;
 using System.Reflection;
 [assembly: AssemblyTitle("拾字 OCR")]
 [assembly: AssemblyProduct("拾字 OCR")]
-[assembly: AssemblyVersion("2.1.0.0")]
-[assembly: AssemblyFileVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyFileVersion("2.2.0.0")]
 class Launcher {
     static string LaunchError() {
         var culture = System.Globalization.CultureInfo.CurrentUICulture;

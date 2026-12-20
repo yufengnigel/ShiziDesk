@@ -1,3 +1,4 @@
+import desktop
 from PySide6.QtCore import QSettings, QSize
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QImage, QPainter, QPalette, QPixmap, Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLayout, QPushButton, QVBoxLayout
@@ -83,27 +84,8 @@ def logo(size=36):
 def font(sz=14, bold=False):
     from languages import language
 
-    family = {
-        "ja": "Yu Gothic UI",
-        "ko": "Malgun Gothic",
-        "zh": "Microsoft YaHei UI",
-        "zh-Hant": "Microsoft JhengHei UI",
-    }.get(language(), "Segoe UI")
     f = QFont()
-    f.setFamilies(
-        list(
-            dict.fromkeys(
-                (
-                    family,
-                    "Segoe UI",
-                    "Microsoft YaHei UI",
-                    "Yu Gothic",
-                    "Malgun Gothic",
-                    "Segoe UI Symbol",
-                )
-            )
-        )
-    )
+    f.setFamilies(desktop.font_families(language()))
     f.setPixelSize(sz)
     f.setWeight(QFont.DemiBold if bold else QFont.Normal)
     return f
@@ -235,7 +217,7 @@ QCheckBox{color:#35445b;spacing:7px;}
 
 
 def init_style(app):
-    if app.platformName() == "offscreen" and not app.property("testFontsReady"):
+    if desktop.WINDOWS and app.platformName() == "offscreen" and not app.property("testFontsReady"):
         import os
 
         app.setProperty("testFontsReady", True)

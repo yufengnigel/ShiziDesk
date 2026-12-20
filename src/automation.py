@@ -2,7 +2,7 @@
 
 from languages import L
 
-import os
+import desktop
 import re
 import json
 import html
@@ -12,7 +12,6 @@ import secrets
 import hmac
 import base64
 import http.server as web
-from pathlib import Path
 from PIL import Image
 import core
 import ocr_languages
@@ -149,7 +148,7 @@ DEFAULT_JS = 'function transform(text, table) {\n  return text.split("\\n").map(
 class Library:
     def __init__(self, test=False):
         self.test = test
-        self.folder = Path(os.environ["LOCALAPPDATA"]) / "ShiziDeskOSS"
+        self.folder = desktop.app_data()
         self.path = self.folder / "library.json"
         self.data = {
             "plugins": {"添加行号": DEFAULT_JS},
@@ -254,7 +253,7 @@ class LocalAPI:
                     return self.answer(
                         200,
                         {
-                            "version": "2.1.0",
+                            "version": "2.2.0",
                             "engine": (ocr_languages.pack(ocr_languages.ACTIVE) or {}).get(
                                 "file", "PP-OCRv4"
                             ),

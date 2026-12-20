@@ -4,6 +4,7 @@ from languages import L
 
 import os
 import time
+import desktop
 import ctypes
 from pathlib import Path
 from ctypes import wintypes as wt
@@ -96,6 +97,8 @@ class Stitcher:
 
 def scroll_at(point):
     """Send one wheel notch to the target under the selection, never move the cursor."""
+    if not desktop.WINDOWS:
+        return False
     u = ctypes.windll.user32
     u.WindowFromPoint.restype = wt.HWND
     u.WindowFromPoint.argtypes = [wt.POINT]
@@ -222,7 +225,7 @@ class Session(QWidget):
         self.effects = effects
         self.path = path
         self.scroll = kind in ("scroll", "manual")
-        self.auto = kind == "scroll"
+        self.auto = desktop.WINDOWS and kind == "scroll"
         self.stale = 0
         self.last_click = 0
         self.n = 0
@@ -240,6 +243,8 @@ class Session(QWidget):
             role="soft",
             h=30,
         )
+        if self.scroll and not desktop.WINDOWS:
+            self.toggle.hide()
         self.accept = btn(L("完成"), "check", lambda: self.finish(True), "primary", h=30)
         add(
             controls,
@@ -258,7 +263,8 @@ class Session(QWidget):
         # WDA_EXCLUDEFROMCAPTURE where supported. Controls are also placed outside the region.
         self.toggle.setEnabled(False)
         self.show()
-        ctypes.windll.user32.SetWindowDisplayAffinity(wt.HWND(int(self.winId())), 0x11)
+        if desktop.WINDOWS:
+            ctypes.windll.user32.SetWindowDisplayAffinity(wt.HWND(int(self.winId())), 0x11)
         QTimer.singleShot(430, self.start_timer)
 
     def start_timer(self):
@@ -334,7 +340,7 @@ class Session(QWidget):
                         xy.x() * frame.width / self.zone.width(),
                         xy.y() * frame.height / self.zone.height(),
                     )
-                    if ctypes.windll.user32.GetAsyncKeyState(1) & 0x8000:
+                    if desktop.WINDOWS and ctypes.windll.user32.GetAsyncKeyState(1) & 0x8000:
                         self.last_click = time.monotonic()
                     clicked = time.monotonic() - self.last_click < 0.28
                 self.movie.push(frame, cur, clicked)

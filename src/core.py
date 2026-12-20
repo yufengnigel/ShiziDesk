@@ -2,6 +2,7 @@
 
 from languages import L
 import ocr_languages as ocr_lang
+from desktop import document_font
 
 import os
 import re
@@ -11,7 +12,7 @@ import statistics
 import math
 import threading
 from pathlib import Path
-from PIL import Image, ImageOps, ImageDraw, ImageFont
+from PIL import Image, ImageOps, ImageDraw
 
 for name in (
     "OMP_NUM_THREADS",
@@ -74,9 +75,7 @@ def sample():
     d = ImageDraw.Draw(p)
 
     def label(x, y, s, size=28, bold=False, col="#182745"):
-        f = ImageFont.truetype(
-            str(Path(os.environ["windir"]) / "Fonts" / ("msyhbd.ttc" if bold else "msyh.ttc")), size
-        )
+        f = document_font(size, bold=bold)
         d.text((x, y), s, font=f, fill=col)
 
     d.rounded_rectangle((62, 60, 75, 113), 6, fill="#5748de")

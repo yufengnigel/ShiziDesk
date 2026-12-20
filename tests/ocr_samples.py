@@ -1,13 +1,13 @@
-"""Offline Windows smoke test. Install the six OCR language packs before running."""
+"""Offline font-dependent smoke test. Install the six OCR language packs before running."""
 
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import core
 import ocr_languages as ocr
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+from desktop import document_font
 
 samples = {
     "zh": "中文文字识别2026",
@@ -36,13 +36,10 @@ samples = {
     "be": "Беларуская мова",
 }
 assert set(samples) == set(ocr.LANGUAGES)
-fontnames = {"ja": "YuGothM.ttc", "ko": "malgun.ttf", "zh": "msyh.ttc", "zh-Hant": "msjh.ttc"}
 sheet = Image.new("RGB", (700, 120 * len(samples)), "white")
 d = ImageDraw.Draw(sheet)
 for i, (code, label) in enumerate(samples.items()):
-    font = ImageFont.truetype(
-        str(Path(os.environ["windir"]) / "Fonts" / fontnames.get(code, "segoeui.ttf")), 46
-    )
+    font = document_font(46, code)
     d.text((28, i * 120 + 18), label, font=font, fill="black")
 data = {}
 for i, (code, label) in enumerate(samples.items()):

@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import json
+import sys
 
 HERE = Path(__file__).resolve().parent
 LOCALES = {
@@ -32,6 +33,8 @@ def language():
 
 def L(source, *args):
     text = _messages.get(source, source)
+    if sys.platform == "darwin":
+        text = text.replace("Ctrl+", "⌘").replace("Strg+", "⌘")
     return text.format(*args) if args else text
 
 

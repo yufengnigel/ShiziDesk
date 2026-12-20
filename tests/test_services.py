@@ -73,7 +73,7 @@ class ServiceTests(unittest.TestCase):
     def test_queue_order_and_recovery(self):
         with (
             tempfile.TemporaryDirectory() as work,
-            patch.dict(os.environ, LOCALAPPDATA=work),
+            patch("desktop.app_data", return_value=Path(work)),
             patch.object(batch, "memory_ready", return_value=True),
         ):
             items = [jobs.Item("a", "a.pdf", 0), jobs.Item("b", "a.pdf", 1)]
@@ -98,7 +98,7 @@ class ServiceTests(unittest.TestCase):
         queue = jobs.Queue([])
         with (
             tempfile.TemporaryDirectory() as work,
-            patch.dict(os.environ, LOCALAPPDATA=work),
+            patch("desktop.app_data", return_value=Path(work)),
             patch.object(batch, "memory_ready", return_value=False),
             patch.object(queue.stop, "wait", side_effect=lambda seconds: queue.cancel()),
         ):

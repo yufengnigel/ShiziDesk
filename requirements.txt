@@ -1,7 +1,8 @@
-# CPython 3.12, Windows x64
+# CPython 3.12 on Windows, macOS and Linux
 PySide6-Essentials==6.12.1
 rapidocr-onnxruntime==1.4.4
-onnxruntime==1.27.0
+onnxruntime==1.27.0 ; sys_platform != "darwin" or platform_machine != "x86_64"
+onnxruntime==1.23.2 ; sys_platform == "darwin" and platform_machine == "x86_64"
 opencv-python==5.0.0.93
 numpy==2.5.2
 pillow==12.2.0
@@ -10,6 +11,8 @@ openpyxl==3.1.5
 python-docx==1.2.0
 psutil==7.2.2
 ctranslate2==4.9.4
-sentencepiece==0.2.3
-quickjs-ng==0.18.0.2
+sentencepiece==0.2.3 ; sys_platform != "darwin" or platform_machine != "x86_64"
+sentencepiece==0.2.2 ; sys_platform == "darwin" and platform_machine == "x86_64"
+quickjs-ng==0.18.0.2 ; sys_platform != "darwin" or platform_machine != "x86_64"
+quickjs==1.19.4 ; sys_platform == "darwin" and platform_machine == "x86_64"
 zxing-cpp==3.2.2

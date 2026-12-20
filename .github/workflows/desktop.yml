@@ -1,0 +1,54 @@
+name: Desktop checks
+
+on:
+  push:
+    branches: [main, 'feature/desktop-platforms']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: Windows x64, runner: windows-2025 }
+          - { target: macOS Apple Silicon, runner: macos-15 }
+          - { target: macOS Intel, runner: macos-15-intel }
+          - { target: Ubuntu x64, runner: ubuntu-24.04 }
+          - { target: Ubuntu ARM64, runner: ubuntu-24.04-arm }
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Identify the native interpreter
+        run: python -c "import platform; print(platform.platform(), platform.machine())"
+      - name: Install Linux runtime libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libxcb-cursor0 fonts-noto-cjk
+      - name: Install binary dependencies
+        run: python -m pip install --only-binary=:all: -r requirements.txt
+      - run: python -m pip check
+      - name: Check UI, OCR, PDF, QR, API and workflows
+        run: python -m unittest discover -s tests -v

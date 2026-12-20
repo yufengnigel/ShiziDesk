@@ -1,4 +1,4 @@
-"""拾字 OCR.  Windows desktop entry point."""
+"""拾字 OCR.  Desktop entry point."""
 
 from languages import L
 import languages
@@ -68,6 +68,7 @@ from controller import Features, show_panel
 import intelligence as ai
 from tools_ui import FieldDialog
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
+import desktop
 import ctypes
 from ctypes import wintypes as wt
 
@@ -76,12 +77,17 @@ class Hotkey(QAbstractNativeEventFilter):
     def __init__(self, w):
         super().__init__()
         self.w = w
+        self.local = None
         self.code = 0x3742
         self.registered = False
         self.last_error = 0
 
     def release(self):
-        if self.registered:
+        if self.local is not None:
+            self.local.setEnabled(False)
+            self.local.deleteLater()
+            self.local = None
+        elif self.registered:
             ctypes.windll.user32.UnregisterHotKey(None, self.code)
             self.registered = False
 
@@ -89,6 +95,11 @@ class Hotkey(QAbstractNativeEventFilter):
         self.release()
         self.last_error = 0
         if name == "关闭":
+            return True
+        if not desktop.WINDOWS:
+            self.local = QShortcut(QKeySequence(name), self.w)
+            self.local.setAutoRepeat(False)
+            self.local.activated.connect(self.w.capture)
             return True
         mods = 0x4000
         if "Ctrl+" in name:
@@ -123,7 +134,8 @@ class Window(Features, QMainWindow):
         self.resize(1150, 740)
         self.setAcceptDrops(True)
         s = settings()
-        self.hot = s.value("hot", "Ctrl+Alt+X") if not test else "Ctrl+Alt+X"
+        default_hot = "Ctrl+Alt+X" if desktop.WINDOWS else "F6"
+        self.hot = s.value("hot", default_hot) if not test else default_hot
         self.clip = s.value("clip", False, type=bool) if not test else False
         self.to_tray = s.value("to_tray", False, type=bool) if not test else False
         self.model = s.value("model", "") if not test else ""
@@ -154,7 +166,7 @@ class Window(Features, QMainWindow):
         self.bind_actions(test)
 
     def build_surface(self):
-        self.setWindowTitle(L("拾字 OCR 2.1.0"))
+        self.setWindowTitle(L("拾字 OCR 2.2.0"))
         shell = QWidget()
         self.setCentralWidget(shell)
         layout = horizontal(shell, 0, 0)
@@ -167,7 +179,7 @@ class Window(Features, QMainWindow):
             horizontal(None, 8, (5, 0, 0, 0)),
             mark,
             txt(L("拾字"), 22 if languages.language().startswith("zh") else 19, INK, True),
-            txt("OCR  2.1.0", 13, BLUE, True),
+            txt("OCR  2.2.0", 13, BLUE, True),
             0,
         )
         self.shot = btn(L("  截图识别"), "capture", self.capture, "primary", h=44)
@@ -321,7 +333,7 @@ class Window(Features, QMainWindow):
                 self.hottext.setText(
                     L("未启用全局快捷键")
                     if self.active_hot == "关闭"
-                    else self.active_hot.replace("+", "  +  ")
+                    else self.hot_label(self.active_hot)
                 )
             finally:
                 self.setUpdatesEnabled(True)
@@ -347,7 +359,8 @@ class Window(Features, QMainWindow):
         QApplication.instance().installEventFilter(self)
         if not test:
             app = QApplication.instance()
-            app.installNativeEventFilter(self.hotkey)
+            if desktop.WINDOWS:
+                app.installNativeEventFilter(self.hotkey)
             if QSystemTrayIcon.isSystemTrayAvailable():
                 self.tray = QSystemTrayIcon(QIcon(logo(32)), self)
                 self.tray.setToolTip(L("拾字 OCR"))
@@ -377,6 +390,14 @@ class Window(Features, QMainWindow):
                 return True
         return super().eventFilter(ob, ev)
 
+    @staticmethod
+    def hot_label(key):
+        if desktop.wayland():
+            return L("系统截图后按 Ctrl+V")
+        if desktop.WINDOWS:
+            return key.replace("+", "  +  ")
+        return L("窗口内 · {0}", QKeySequence(key).toString(QKeySequence.NativeText))
+
     def update_hot(self):
         self.active_hot = "关闭"
         self.hottext.setToolTip("")
@@ -397,7 +418,7 @@ class Window(Features, QMainWindow):
         else:
             self.active_hot = self.hot
             self.hottext.setText(
-                L("未启用全局快捷键") if self.hot == "关闭" else self.hot.replace("+", "  +  ")
+                L("未启用全局快捷键") if self.hot == "关闭" else self.hot_label(self.hot)
             )
 
     def configure(self):
@@ -407,9 +428,7 @@ class Window(Features, QMainWindow):
         dialog = Preferences(self)
         if dialog.exec() != QDialog.Accepted:
             return
-        self.hot = (
-            "关闭" if dialog.hot.currentIndex() == dialog.hot.count() - 1 else dialog.hot.currentText()
-        )
+        self.hot = dialog.hot.currentData()
         self.clip = dialog.clip.isChecked()
         self.to_tray = dialog.tray.isChecked()
         self.model = dialog.model.text().strip()
@@ -713,7 +732,12 @@ class Window(Features, QMainWindow):
             self.say(L("继续处理队列"))
 
     def demo(self):
-        self.start_job([Item(L("示例 · 设备配件报价单"), image=qimage(core.sample()))], language="zh")
+        try:
+            image = qimage(core.sample())
+        except OSError as exc:
+            self.say(str(exc))
+            return
+        self.start_job([Item(L("示例 · 设备配件报价单"), image=image)], language="zh")
 
     def retry_pending(self):
         entries = [it for it in self.items if it.path and "text" not in it.result]
@@ -844,6 +868,19 @@ class Window(Features, QMainWindow):
             return self.session.finish(True)
         if self.capturing or self.job or self.extra or self.api or QApplication.activeModalWidget():
             return
+        if desktop.wayland():
+            self.bring()
+            self.say(L("Wayland 下请用系统截图工具，再按 Ctrl+V 粘贴或导入图片。"))
+            return
+        if desktop.MAC and not self.test:
+            try:
+                allowed = desktop.screen_access()
+            except (OSError, AttributeError):
+                allowed = False
+            if not allowed:
+                self.bring()
+                self.say(L("请在系统设置中允许录屏，然后重启应用。也可用 ⌃⇧⌘4 截图后粘贴。"))
+                return
         self.intent = kind if isinstance(kind, str) else "ocr"
         self.capturing = True
         self.was_visible = self.isVisible() and not self.isMinimized()
@@ -1185,7 +1222,7 @@ class Window(Features, QMainWindow):
             self.tray.hide()
         self.hotkey.release()
         QApplication.instance().removeEventFilter(self)
-        if not self.test:
+        if not self.test and desktop.WINDOWS:
             QApplication.instance().removeNativeEventFilter(self.hotkey)
         for x in self.covers + list(self.pins):
             x.close()
@@ -1210,7 +1247,9 @@ def start():
         from verify import check
 
         return check(app)
-    key = "ShiziOCR_02_" + os.environ.get("USERNAME", "desktop")
+    key = "ShiziOCR_02_" + (
+        os.environ.get("USERNAME", "desktop") if desktop.WINDOWS else str(os.getuid())
+    )
     sock = QLocalSocket()
     sock.connectToServer(key)
     if sock.waitForConnected(240):
@@ -1239,7 +1278,7 @@ def start():
 def report_error(typ, val, tb):
     # Bound diagnostics, and do not include images, raw OCR output or API keys.
     try:
-        folder = Path(os.environ["LOCALAPPDATA"]) / "ShiziDeskOSS"
+        folder = desktop.app_data()
         folder.mkdir(parents=True, exist_ok=True)
         frames = "\n".join(
             f"{Path(e.filename).name} {e.name} {e.lineno}" for e in traceback.extract_tb(tb)[-10:]

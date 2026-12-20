@@ -165,7 +165,7 @@
   "兼容 OpenAI 的服务地址，含 /v1": "URL compatible OpenAI avec /v1",
   "模型名称": "Nom du modèle",
   "API 密钥（仅在本次运行中保留，本机服务可留空）": "Clé API de session, facultative en local",
-  "拾字 OCR   2.1.0   ·   Windows x64": "ShiziDesk OCR   2.1.0   ·   Windows x64",
+  "拾字 OCR   2.2.0   ·   {0}": "ShiziDesk OCR   2.2.0   ·   {0}",
   "保存设置": "Enregistrer",
   "仅限 HTTPS 或本机地址，请将密钥单独填写。": "Utilisez HTTPS ou localhost. Saisissez la clé à part.",
   "按字段汇总": "Extraire des champs",
@@ -224,7 +224,7 @@
   "请求失败，状态码 {0}，请检查服务地址、密钥或模型。": "HTTP {0}. Vérifiez l’URL, la clé et le modèle.",
   "无法处理请求，请检查地址和接口响应格式。": "Vérifiez l’URL et le format de réponse.",
   "连接失败，请检查网络与接口配置。": "Connexion impossible. Vérifiez le réseau et le service.",
-  "拾字 OCR 2.1.0": "ShiziDesk OCR 2.1.0",
+  "拾字 OCR 2.2.0": "ShiziDesk OCR 2.2.0",
   "拾字": "ShiziDesk",
   "  截图识别": "  Capturer l’écran",
   "导入": "Ouvrir",
@@ -553,5 +553,14 @@
   "模型下载失败，请检查网络或手动安装。": "Échec du téléchargement. Vérifiez le réseau ou installez manuellement.",
   "模型校验失败": "Échec de la vérification du modèle",
   "识别模型缺失，已切回中文和英文。": "Modèle absent. Retour au chinois et à l’anglais.",
-  "关闭窗口": "Fermer"
+  "关闭窗口": "Fermer",
+  "请安装对应语言的字体，例如 Noto Sans CJK。": "Installez une police compatible, par exemple Noto Sans CJK.",
+  "请安装可执行文件 models/vision/llama-mtmd-cli。": "Installez l’exécutable dans models/vision/llama-mtmd-cli.",
+  "显示鼠标指针": "Afficher le pointeur",
+  "窗口截图快捷键": "Raccourci de capture dans cette fenêtre",
+  "窗口内 · {0}": "Fenêtre · {0}",
+  "系统截图后按 Ctrl+V": "Capturez puis Ctrl+V",
+  "Wayland 下请用系统截图工具，再按 Ctrl+V 粘贴或导入图片。": "Sous Wayland, utilisez la capture système puis Ctrl+V, ou ouvrez l’image.",
+  "请在系统设置中允许录屏，然后重启应用。也可用 ⌃⇧⌘4 截图后粘贴。": "Autorisez l’enregistrement de l’écran et relancez, ou capturez avec ⌃⇧⌘4 et collez.",
+  "拖动框选  ·  Ctrl+A 全屏  ·  Esc 取消": "Sélectionnez · Ctrl+A Plein écran · Échap Annuler"
 }

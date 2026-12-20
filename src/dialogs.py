@@ -1,6 +1,7 @@
 from languages import L
+import desktop
 from language_panel import LanguagePanel
-from PySide6.QtGui import Qt
+from PySide6.QtGui import Qt, QKeySequence
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -102,23 +103,21 @@ class Preferences(QDialog):
         add(col, self.languages, line())
         add(col, txt(L("快捷操作"), 17, INK, True))
         self.hot = QComboBox()
-        self.hot.addItems(
-            [
-                "Ctrl+Alt+Q",
-                "Ctrl+Alt+X",
-                "Ctrl+Alt+Shift+X",
-                "Ctrl+Alt+S",
-                "Ctrl+Shift+F",
-                "Alt+F1",
-                "F6",
-                L("关闭"),
-            ]
-        )
-        if w.hot == "关闭":
-            self.hot.setCurrentIndex(self.hot.count() - 1)
-        else:
-            self.hot.setCurrentText(w.hot)
-        add(col, add(horizontal(), txt(L("全局截图快捷键")), 0, self.hot))
+        for key in (
+            "Ctrl+Alt+Q",
+            "Ctrl+Alt+X",
+            "Ctrl+Alt+Shift+X",
+            "Ctrl+Alt+S",
+            "Ctrl+Shift+F",
+            "Alt+F1",
+            "F6",
+        ):
+            label = QKeySequence(key).toString(QKeySequence.NativeText) if desktop.MAC else key
+            self.hot.addItem(label, key)
+        self.hot.addItem(L("关闭"), "关闭")
+        self.hot.setCurrentIndex(max(0, self.hot.findData(w.hot)))
+        label = L("全局截图快捷键") if desktop.WINDOWS else L("窗口截图快捷键")
+        add(col, add(horizontal(), txt(label), 0, self.hot))
         if w.active_hot != w.hot and w.active_hot != "关闭":
             add(col, txt(L("首选快捷键被占用，本次正在使用 ") + w.active_hot, 12, "#a65617"))
         self.clip = QCheckBox(L("截图识别完成后自动复制文字（二维码须手动复制）"))
@@ -141,7 +140,7 @@ class Preferences(QDialog):
             col,
             add(
                 horizontal(),
-                txt(L("拾字 OCR   2.1.0   ·   Windows x64"), 11, GRAY),
+                txt(L("拾字 OCR   2.2.0   ·   {0}", desktop.system_label()), 11, GRAY),
                 0,
                 btn(L("取消"), fn=self.reject, role="line"),
                 btn(L("保存设置"), fn=self.check, role="primary"),

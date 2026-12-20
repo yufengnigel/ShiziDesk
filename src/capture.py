@@ -13,6 +13,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QApplication, QFrame, QInputDialog, QMenu, QPushButton, QWidget
 from ui import add, btn, font, horizontal
+import desktop
 import ctypes
 import math
 from ctypes import wintypes as wt
@@ -20,6 +21,8 @@ from ctypes import wintypes as wt
 
 def window_rects():
     # Enumerate only visible window bounds. No window titles or process data are collected.
+    if not desktop.WINDOWS:
+        return []
     rects = []
     user = ctypes.windll.user32
 
@@ -165,7 +168,7 @@ class Capture(QWidget):
             tools.addWidget(t)
         add(
             tools,
-            btn(L("撤销"), fn=self.undo, tip="Ctrl+Z", h=32),
+            btn(L("撤销"), fn=self.undo, tip="⌘Z" if desktop.MAC else "Ctrl+Z", h=32),
             btn("", "close", self.cancel, tip=L("取消 · Esc"), h=32),
             btn(L("保存"), "save", lambda: self.finish("save"), tip="Ctrl+S", h=32),
             btn(L("贴图"), "pin", lambda: self.finish("pin"), tip=L("空格"), h=32),
@@ -444,6 +447,12 @@ class Capture(QWidget):
             p.drawRoundedRect(box, 12, 12)
             p.setPen(Qt.white)
             p.setFont(font(14))
-            p.drawText(box, Qt.AlignCenter, L("拖动框选  ·  单击窗口  ·  Ctrl+A 全屏  ·  Esc 取消"))
+            p.drawText(
+                box,
+                Qt.AlignCenter,
+                L("拖动框选  ·  单击窗口  ·  Ctrl+A 全屏  ·  Esc 取消")
+                if desktop.WINDOWS
+                else L("拖动框选  ·  Ctrl+A 全屏  ·  Esc 取消"),
+            )
         self.magnify(p)
         p.end()

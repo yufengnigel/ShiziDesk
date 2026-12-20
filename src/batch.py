@@ -1,12 +1,16 @@
-"""Run one OCR page per Windows process so large documents release memory promptly."""
+"""Run one OCR page per process so large documents release memory promptly."""
 
 from languages import L
 
 from contextlib import contextmanager
 import ctypes
 import json
-import msvcrt
-import os
+import desktop
+
+if desktop.WINDOWS:
+    import msvcrt
+else:
+    import fcntl
 from pathlib import Path
 import subprocess
 import sys
@@ -35,6 +39,9 @@ class MemoryStatus(ctypes.Structure):
 
 
 def memory_ready():
+    if not desktop.WINDOWS:
+        memory = psutil.virtual_memory()
+        return memory.available >= 8 * GIB and memory.percent < 80
     state = MemoryStatus()
     state.length = ctypes.sizeof(state)
     if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(state)):
@@ -44,8 +51,8 @@ def memory_ready():
 
 @contextmanager
 def reserve(checkpoint, stop):
-    """Share a byte-range lock across instances. Windows releases it on process exit."""
-    folder = Path(os.environ["LOCALAPPDATA"]) / "ShiziDeskOSS"
+    """Keep only one page active per user across application processes."""
+    folder = desktop.app_data()
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / "queue.lock").open("a+b") as lock:
         while True:
@@ -53,8 +60,11 @@ def reserve(checkpoint, stop):
             if memory_ready():
                 lock.seek(0)
                 try:
-                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-                except PermissionError:
+                    if desktop.WINDOWS:
+                        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                    else:
+                        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except (BlockingIOError, PermissionError):
                     pass
                 else:
                     break
@@ -63,7 +73,10 @@ def reserve(checkpoint, stop):
             yield
         finally:
             lock.seek(0)
-            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+            if desktop.WINDOWS:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(lock, fcntl.LOCK_UN)
 
 
 def _run(args, stop):
@@ -73,7 +86,7 @@ def _run(args, stop):
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
-        creationflags=subprocess.CREATE_NO_WINDOW,
+        creationflags=desktop.NO_WINDOW,
     ) as process:
         try:
             while process.poll() is None:
@@ -86,7 +99,8 @@ def _run(args, stop):
                 try:
                     worker = psutil.Process(process.pid)
                     used = sum(
-                        p.memory_info().private for p in [worker, *worker.children(recursive=True)]
+                        getattr(p.memory_info(), "private" if desktop.WINDOWS else "rss")
+                        for p in [worker, *worker.children(recursive=True)]
                     )
                 except psutil.NoSuchProcess:
                     continue
@@ -112,7 +126,9 @@ def _run(args, stop):
 
 
 def recognize_page(source, page, profile, stop, language="zh"):
-    python = Path(sys.executable).with_name("python.exe")
+    python = Path(sys.executable)
+    if desktop.WINDOWS:
+        python = python.with_name("python.exe")
     script = Path(__file__).resolve().with_name("core.py")
     args = [
         python,

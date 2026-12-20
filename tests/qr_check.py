@@ -10,7 +10,8 @@ from pathlib import Path
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from unittest.mock import patch
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageOps
+from desktop import document_font
 from main import Window
 from PySide6.QtWidgets import QApplication, QPlainTextEdit, QDialog
 from ui import init_style, qimage
@@ -162,7 +163,7 @@ def check():
     w.desk.copybtn.click()
     expect(QApplication.clipboard().text() == s, "Copy button on isolated offscreen clipboard")
     mixed = Image.new("RGB", (680, 191), "white")
-    f = ImageFont.truetype(str(Path(os.environ["windir"]) / "Fonts" / "msyh.ttc"), 36)
+    f = document_font(36)
     ImageDraw.Draw(mixed).text((30, 60), "产品编号 AB-123", font=f, fill="black")
     mixed.paste(sim, (480, 26))
     w.new_image("混排测试", qimage(mixed))

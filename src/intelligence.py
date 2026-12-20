@@ -9,7 +9,8 @@ import time
 import tempfile
 import subprocess
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+import desktop
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS = ROOT / "models"
@@ -191,9 +192,7 @@ def overlay(im, boxes, translated):
         arr = cv2.inpaint(pixels, mask, 3, cv2.INPAINT_TELEA)
         draw_on = Image.fromarray(arr)
         for x, y, r, b, s, color in to_draw:
-            f = ImageFont.truetype(
-                str(Path(os.environ["windir"]) / "Fonts" / "msyh.ttc"), min(128, max(10, b - y))
-            )
+            f = desktop.document_font(min(128, max(10, b - y)))
             left, up, right, down = f.getbbox(s)
             w = max(1, right - left)
             h = max(1, down - up)
@@ -227,7 +226,7 @@ def translate_image(im, boxes, direction):
 def vision_paths(folder=None):
     directory = Path(folder).resolve() if folder else VISION
     return (
-        VISION / "llama-mtmd-cli.exe",
+        VISION / ("llama-mtmd-cli.exe" if desktop.WINDOWS else "llama-mtmd-cli"),
         directory / "PaddleOCR-VL-1.5.gguf",
         directory / "PaddleOCR-VL-1.5-mmproj.gguf",
     )
@@ -235,7 +234,9 @@ def vision_paths(folder=None):
 
 def vision(im, task, folder=None, cancel=None):
     cli, model, proj = vision_paths(folder)
-    if not cli.is_file():
+    if not cli.is_file() or not os.access(cli, os.X_OK):
+        if not desktop.WINDOWS:
+            raise ValueError(L("请安装可执行文件 models/vision/llama-mtmd-cli。"))
         raise ValueError(L("请先在 models/vision 中安装 llama-mtmd-cli.exe 和配套的 DLL。"))
     if not all(p.is_file() for p in (model, proj)):
         raise ValueError(L("缺少视觉模型，请在模型管理中选择 PaddleOCR-VL 的 GGUF 目录。"))
@@ -288,7 +289,7 @@ def vision(im, task, folder=None, cancel=None):
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            creationflags=subprocess.CREATE_NO_WINDOW,
+            creationflags=desktop.NO_WINDOW,
             env={**os.environ, "CUDA_VISIBLE_DEVICES": "-1"},
         ) as proc:
             t = time.monotonic()

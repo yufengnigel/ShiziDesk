@@ -1,6 +1,7 @@
 """User-triggered desktop actions in the second-generation workbench."""
 
 from languages import L
+import desktop
 
 from PySide6.QtCore import QDateTime, QSize
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap, Qt
@@ -106,7 +107,14 @@ class Features:
             ],
             h=35,
         )
-        blink = self.movie_btn.menu().addAction(L("显示鼠标和点击光圈"))
+        if not desktop.WINDOWS:
+            self.long_btn.menu().actions()[0].setVisible(False)
+        if desktop.wayland():
+            self.long_btn.hide()
+            self.movie_btn.hide()
+        blink = self.movie_btn.menu().addAction(
+            L("显示鼠标和点击光圈") if desktop.WINDOWS else L("显示鼠标指针")
+        )
         blink.setCheckable(True)
         blink.setChecked(self.effects)
         blink.toggled.connect(lambda x: setattr(self, "effects", x))
