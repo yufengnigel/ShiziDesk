@@ -1,6 +1,8 @@
 # 拾字 OCR · ShiziDesk
 
-**在 Windows 上把截图、扫描件和 PDF 变成可编辑的文字与表格。** 中英文识别和二维码解码在本机 CPU 上完成，装好基础依赖即可离线使用。
+**在 Windows 上把截图、扫描件和 PDF 变成可编辑的文字与表格。** 支持 **8 种界面语言、24 种 OCR 语言**。安装基础依赖就能离线识别中文、英文和二维码，其他语种可在程序内按需下载。图片识别在本机 CPU 上完成。
+
+[English](docs/languages.md#english) · [日本語](docs/languages.md#日本語) · [한국어](docs/languages.md#한국어) · [Español](docs/languages.md#español) · [Français](docs/languages.md#français) · [Deutsch](docs/languages.md#deutsch) · [繁體中文](docs/languages.md#繁體中文)
 
 [快速开始](#快速开始) · [可选模型](docs/models.md) · [命令行与本机 API](docs/api.md) · [第三方组件](THIRD_PARTY.md) · [MIT 许可](LICENSE)
 
@@ -8,7 +10,7 @@
 
 ## 快速开始
 
-使用 Windows x64、64 位 CPython 3.12 和 PowerShell。按下面的命令从源码启动 2.0.1。第一次安装需要联网下载 Python 依赖和基础 OCR 权重。
+使用 Windows x64、64 位 CPython 3.12 和 PowerShell。按下面的命令从源码启动 2.1.0。第一次安装需要联网下载 Python 依赖和基础 OCR 权重。
 
 ```powershell
 git clone https://github.com/yufengnigel/ShiziDesk.git
@@ -21,6 +23,12 @@ py -3.12 -m venv .venv
 如果使用 GitHub 的 **Download ZIP**，解压后在包含 `requirements.txt` 的目录打开 PowerShell，从创建环境那行开始执行。这里的 ZIP 是源码，需安装依赖后运行。
 
 第一次使用时，点首页的 **识别示例**。程序会绘制一张报价单并现场识别。打开 **表格**，双击单元格可以校对数据，然后导出 Excel。样例使用 Windows 的微软雅黑字体，缺少中文字体时请先安装简体中文的补充字体。
+
+### 选择语言
+
+点击左侧显示 **简体中文 · OCR ZH+EN** 的按钮。界面语言和识别语言可以分开选，例如保留中文菜单，把识别语言改为日语。首次使用新模型时点击 **下载模型**，完成后 **保存设置**。新任务会使用所选语言，已有文字和表格保留原样。如需用新模型重读当前图片，点击 **重新识别**。
+
+识别语言需要手动选择。六个扩展模型共约 54.8 MB，多种文字可共用同一模型。请参阅[全部语言与离线安装](docs/languages.md)。本地翻译仍支持中文与英文互译。
 
 ### 常用操作
 
@@ -52,7 +60,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-前两组界面测试使用 Qt 离屏环境和程序生成的样例。报告写入 `evidence\self-test.json` 与 `evidence\qr-check.json`。单元测试覆盖工作流、表格转换、模型状态、队列调度和本机 API。
+前两组界面测试使用 Qt 离屏环境和程序生成的样例。报告写入 `evidence\self-test.json` 与 `evidence\qr-check.json`。单元测试覆盖工作流、表格转换、模型状态、队列调度、语言切换和本机 API。安装全部语言包和所需的 Windows 字体后，可运行 `.\.venv\Scripts\python.exe tests\ocr_samples.py`，逐个检查 24 种语言的合成样例。
 
 **可选桌面入口**。运行 `.\.venv\Scripts\python.exe tools\build_launcher.py` 会调用 .NET Framework 4.x 的 C# 编译器生成 `ShiziDesk.exe`。双击即可从当前目录启动。请将它与 `src`、`.venv` 放在一起，移动项目后需重新创建虚拟环境。
 

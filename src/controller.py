@@ -1,5 +1,7 @@
 """User-triggered desktop actions in the second-generation workbench."""
 
+from languages import L
+
 from PySide6.QtCore import QDateTime, QSize
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap, Qt
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QMenu, QMessageBox, QPushButton
@@ -86,38 +88,38 @@ class Features:
 
     def rail_tools(self, sidebar):
         self.long_btn = menu_button(
-            "长截图",
+            L("长截图"),
             "long",
             [
-                ("自动向下滚动", lambda: self.capture("scroll")),
-                ("手动滚动拼接", lambda: self.capture("manual")),
+                (L("自动向下滚动"), lambda: self.capture("scroll")),
+                (L("手动滚动拼接"), lambda: self.capture("manual")),
             ],
             h=35,
         )
         self.movie_btn = menu_button(
-            "录屏",
+            L("录屏"),
             "video",
             [
-                ("录制 MP4", lambda: self.capture("mp4")),
-                ("录制 GIF 动图", lambda: self.capture("gif")),
+                (L("录制 MP4"), lambda: self.capture("mp4")),
+                (L("录制 GIF 动图"), lambda: self.capture("gif")),
                 ("", None),
             ],
             h=35,
         )
-        blink = self.movie_btn.menu().addAction("显示鼠标和点击光圈")
+        blink = self.movie_btn.menu().addAction(L("显示鼠标和点击光圈"))
         blink.setCheckable(True)
-        blink.setChecked(True)
+        blink.setChecked(self.effects)
         blink.toggled.connect(lambda x: setattr(self, "effects", x))
-        self.hist_btn = btn("剪贴板", "history", self.open_history, h=32)
-        self.flow_btn = btn("工作流", "flow", self.flows, tip="编辑流程、导入和管理文字插件", h=32)
+        self.hist_btn = btn(L("剪贴板"), "history", self.open_history, h=32)
+        self.flow_btn = btn(L("工作流"), "flow", self.flows, tip=L("编辑流程、导入和管理文字插件"), h=32)
         self.engine_btn = btn(
-            "模型",
+            L("模型"),
             "stack",
             lambda: show_panel(EnginePanel(self)),
-            tip="选择识别模式、管理离线模型",
+            tip=L("选择识别模式、管理离线模型"),
             h=32,
         )
-        self.api_btn = btn("本机 API", "server", lambda: show_panel(ApiPanel(self)), h=32)
+        self.api_btn = btn(L("本机 API"), "server", lambda: show_panel(ApiPanel(self)), h=32)
         add(
             sidebar,
             add(horizontal(None, 6), self.long_btn, self.movie_btn),
@@ -128,33 +130,33 @@ class Features:
 
     def editing_tools(self):
         row = horizontal(None, 6)
-        self.eraser_btn = btn("智能擦除", "eraser", self.repair, "line", h=34)
+        self.eraser_btn = btn(L("智能擦除"), "eraser", self.repair, "line", h=34)
         self.trans_btn = menu_button(
-            "本地翻译",
+            L("本地翻译"),
             "language",
             [
-                ("原位翻译图片 · 英译中", lambda: self.translate_current("en_zh")),
-                ("原位翻译图片 · 中译英", lambda: self.translate_current("zh_en")),
+                (L("原位翻译图片 · 英译中"), lambda: self.translate_current("en_zh")),
+                (L("原位翻译图片 · 中译英"), lambda: self.translate_current("zh_en")),
                 ("", None),
-                ("仅翻译文字 · 英译中", lambda: self.translate_current("en_zh", False)),
-                ("仅翻译文字 · 中译英", lambda: self.translate_current("zh_en", False)),
+                (L("仅翻译文字 · 英译中"), lambda: self.translate_current("en_zh", False)),
+                (L("仅翻译文字 · 中译英"), lambda: self.translate_current("zh_en", False)),
             ],
         )
         self.vision_btn = menu_button(
-            "视觉识别",
+            L("视觉识别"),
             "ai",
-            [(task, lambda k=task: self.vision_page(k)) for task in ai.VISION_TASKS],
+            [(L(task), lambda k=task: self.vision_page(k)) for task in ai.VISION_TASKS],
             "soft",
         )
         self.doc_btn = menu_button(
-            "文档排版",
+            L("文档排版"),
             "doc",
             [
-                ("当前页转 Markdown", self.as_markdown),
-                ("当前页导出结构化 Word", lambda: self.export_document(False)),
-                ("会话合并为结构化 Word", lambda: self.export_document(True)),
+                (L("当前页转 Markdown"), self.as_markdown),
+                (L("当前页导出结构化 Word"), lambda: self.export_document(False)),
+                (L("会话合并为结构化 Word"), lambda: self.export_document(True)),
                 ("", None),
-                ("将处理结果中的表格导入表格页", self.restore_table),
+                (L("将处理结果中的表格导入表格页"), self.restore_table),
             ],
         )
         add(
@@ -164,13 +166,13 @@ class Features:
             self.vision_btn,
             self.doc_btn,
             0,
-            btn("运行流程", "flow", self.flows, h=34),
+            btn(L("运行流程"), "flow", self.flows, h=34),
         )
         return row
 
     def flows(self):
         if self.job or self.extra or self.api:
-            return self.say("请等待当前任务结束再调整流程。")
+            return self.say(L("请等待当前任务结束再调整流程。"))
         show_panel(Workflow(self))
 
     def open_history(self):
@@ -234,10 +236,10 @@ class Features:
         if im.isNull():
             return
         if im.sizeInBytes() > 128000000:
-            return self.say("图片过大，建议分段修复。")
+            return self.say(L("图片过大，建议分段修复。"))
         dlg = Repair(self, im)
         if dlg.exec() == QDialog.Accepted:
-            self.new_image("修复", dlg.canvas.current)
+            self.new_image(L("修复"), dlg.canvas.current)
         dlg.deleteLater()
 
     def set_result(self, it, value):
@@ -248,7 +250,7 @@ class Features:
 
     def run_extra(self, fn, done, message):
         if self.extra or self.job or self.api:
-            return self.say("请等待正在进行的处理完成。")
+            return self.say(L("请等待正在进行的处理完成。"))
         self.extra = Worker(fn)
         self.extra_result = None
         self.extra_done = done
@@ -268,16 +270,16 @@ class Features:
         self.extra = None
         done = self.extra_done
         self.extra_done = None
-        ok, value = self.extra_result or (False, "未得到结果")
+        ok, value = self.extra_result or (False, L("未得到结果"))
         self.extra_result = None
         self.update_state()
         if self.quit_soon:
             self.close()
             return
         if stopped:
-            return self.say("已停止处理。")
+            return self.say(L("已停止处理。"))
         if ok:
-            self.say("本地处理完成。")
+            self.say(L("本地处理完成。"))
             try:
                 done(value)
             except Exception as e:
@@ -289,7 +291,7 @@ class Features:
     def translate_current(self, direction=None, image=True):
         it = self.desk.item
         if not it or not it.result.get("text"):
-            return self.say("没有可翻译的文字。")
+            return self.say(L("没有可翻译的文字。"))
         text = it.result["text"]
         if not direction:
             direction = "zh_en" if re.search("[\u3400-\u9fff]", text) else "en_zh"
@@ -297,12 +299,12 @@ class Features:
             return self.run_extra(
                 lambda stop: "\n".join(ai.translate(text.splitlines(), direction)),
                 lambda v: self.set_result(it, v),
-                "正在离线翻译文字…",
+                L("正在离线翻译文字…"),
             )
         im = self.desk.view.im
         boxes = it.result.get("boxes", [])
         if im.isNull() or not boxes:
-            return self.say("需要可读取的原图和识别框。")
+            return self.say(L("需要可读取的原图和识别框。"))
 
         def present(result):
             out, lines = result
@@ -312,14 +314,14 @@ class Features:
         self.run_extra(
             lambda stop: ai.translate_image(pil(im), boxes, direction),
             present,
-            "正在翻译图片并还原文字位置…",
+            L("正在翻译图片并还原文字位置…"),
         )
 
     def vision_page(self, task):
         it = self.desk.item
         im = self.desk.view.im
         if not it or im.isNull():
-            return self.say("请先打开图片或文档页。")
+            return self.say(L("请先打开图片或文档页。"))
 
         def store(text):
             if task == "表格转结构":
@@ -329,12 +331,12 @@ class Features:
                 if grid:
                     text = documents.md_table(grid)
             self.set_result(it, text)
-            self.say("已完成" + task + "。可在“处理”页校对、复制或导出。")
+            self.say(L("已完成") + " · " + L(task) + L("。可在“处理”页校对、复制或导出。"))
 
         self.run_extra(
             lambda stop: ai.vision(pil(im), task, self.vl_folder, stop),
             store,
-            "PaddleOCR-VL 1.5  ·  正在本地解析，可按停止取消…",
+            L("PaddleOCR-VL 1.5  ·  正在本地解析，可按停止取消…"),
         )
 
     def as_markdown(self):
@@ -352,14 +354,15 @@ class Features:
             return
         grid = documents.parse_table(it.result.get("ai", ""))
         if not grid:
-            return self.say("没有读到表格，请先用视觉识别解析表格，或生成 Markdown。")
+            return self.say(L("没有读到表格，请先用视觉识别解析表格，或生成 Markdown。"))
         if (
             it.result.get("table")
-            and QMessageBox.question(self, "替换表格", "用处理结果替换当前页的表格？") != QMessageBox.Yes
+            and QMessageBox.question(self, L("替换表格"), L("用处理结果替换当前页的表格？"))
+            != QMessageBox.Yes
         ):
             return
         it.result["table"] = grid
-        it.result["kind"] = "解析表格"
+        it.result["kind"] = L("解析表格")
         self.desk.fill_grid(grid)
         self.desk.switch(1)
 
@@ -368,13 +371,15 @@ class Features:
 
         items = self.good() if many else [self.desk.item]
         if not items or not items[0] or not items[0].result.get("text"):
-            return self.say("没有可导出的内容。")
-        path = QFileDialog.getSaveFileName(self, "导出结构化 Word", "拾字文档.docx", "Word (*.docx)")[0]
+            return self.say(L("没有可导出的内容。"))
+        path = QFileDialog.getSaveFileName(
+            self, L("导出结构化 Word"), L("拾字文档.docx"), "Word (*.docx)"
+        )[0]
         if path:
             try:
                 self.guard_path(path, [".docx"])
                 documents.word(path, [it.result for it in items])
-                self.say(f"已导出 {len(items)} 页结构化文档。")
+                self.say(L("已导出 {0} 页结构化文档。", len(items)))
             except Exception as e:
                 error(self, e)
 
@@ -386,12 +391,12 @@ class Features:
             or region.height() < (100 if act in ("scroll", "manual") else 48)
         ):
             self.bring()
-            return self.say("选区太小，请重新框选大一些的区域。")
+            return self.say(L("选区太小，请重新框选大一些的区域。"))
         path = ""
         if act in ("mp4", "gif"):
-            name = "拾字-" + QDateTime.currentDateTime().toString("yyyyMMdd-HHmmss") + "." + act
+            name = L("拾字-") + QDateTime.currentDateTime().toString("yyyyMMdd-HHmmss") + "." + act
             path = QFileDialog.getSaveFileName(
-                None, "选择录制文件", name, act.upper() + " (*." + act + ")"
+                None, L("选择录制文件"), name, act.upper() + " (*." + act + ")"
             )[0]
             if not path:
                 self.bring()
@@ -411,6 +416,6 @@ class Features:
             return
         self.bring()
         if image is not None:
-            self.new_image("长截图", qimage(image))
+            self.new_image(L("长截图"), qimage(image))
         if message:
             self.say(message)

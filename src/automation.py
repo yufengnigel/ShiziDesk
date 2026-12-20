@@ -1,5 +1,7 @@
 """Offline extraction, user workflows, sandboxed text plugins and loopback-only HTTP."""
 
+from languages import L
+
 import os
 import re
 import json
@@ -13,6 +15,7 @@ import http.server as web
 from pathlib import Path
 from PIL import Image
 import core
+import ocr_languages
 from intelligence import translate
 
 SCENES = {
@@ -61,7 +64,7 @@ PATTERNS = {
 
 def names_from(value):
     if not isinstance(value, str) or len(value) > 1400:
-        raise ValueError("字段名称过长")
+        raise ValueError(L("字段名称过长"))
     return list(dict.fromkeys(f.strip() for f in re.split("[，,、；;]", value) if f.strip()))[:48]
 
 
@@ -109,7 +112,7 @@ def run_js(script, text, grid):
     import quickjs
 
     if len(script.encode()) > 100000:
-        raise ValueError("插件脚本超过 100 KB")
+        raise ValueError(L("插件脚本超过 100 KB"))
     ctx = quickjs.Context()
     ctx.set_memory_limit(16 * 1024 * 1024)
     ctx.set_max_stack_size(256 * 1024)
@@ -119,7 +122,7 @@ def run_js(script, text, grid):
     ctx.set("__table", ctx.parse_json(json.dumps(grid, ensure_ascii=False)))
     output = ctx.eval("String(transform(__text, __table))")
     if not isinstance(output, str) or len(output) > 500000:
-        raise ValueError("插件输出过大")
+        raise ValueError(L("插件输出过大"))
     return output
 
 
@@ -138,7 +141,7 @@ BUILTINS = {
 }
 for scene, keys in SCENES.items():
     BUILTINS["提取 · " + scene] = lambda t, g, fields=keys: json.dumps(
-        extract(t, names_from(fields)), ensure_ascii=False, indent=2
+        extract(t, names_from(L(fields))), ensure_ascii=False, indent=2
     )
 DEFAULT_JS = 'function transform(text, table) {\n  return text.split("\\n").map((line, i) => (i+1)+". "+line).join("\\n");\n}'
 
@@ -176,7 +179,7 @@ class Library:
 
     def plugin(self, name, code):
         if not name.strip() or len(name) > 36:
-            raise ValueError("请填写 1 至 36 字的名称")
+            raise ValueError(L("请填写 1 至 36 字的名称"))
         run_js(code, "第一行\n第二行", [["名称", "型号"], ["轴承", "6204"]])
         self.data["plugins"][name] = code
         self.save()
@@ -190,7 +193,7 @@ class Library:
 
     def apply(self, ops, text, table):
         if not ops or len(ops) > 16:
-            raise ValueError("请选择 1 至 16 个步骤")
+            raise ValueError(L("请选择 1 至 16 个步骤"))
         for op in ops:
             if op in BUILTINS:
                 text = BUILTINS[op](text, table)
@@ -201,9 +204,9 @@ class Library:
                     extract(text, names_from(self.data["scenes"][op[5:]])), ensure_ascii=False, indent=2
                 )
             else:
-                raise ValueError("找不到对应步骤，请检查插件或模板")
+                raise ValueError(L("找不到对应步骤，请检查插件或模板"))
             if len(text) > 500000:
-                raise ValueError("流程结果过长")
+                raise ValueError(L("流程结果过长"))
         return text
 
 
@@ -249,7 +252,16 @@ class LocalAPI:
                     return self.answer(401, {"error": "Unauthorized"})
                 if self.path == "/v1/health":
                     return self.answer(
-                        200, {"version": "2.0.1", "engine": "PP-OCRv4", "calls": outer.calls}
+                        200,
+                        {
+                            "version": "2.1.0",
+                            "engine": (ocr_languages.pack(ocr_languages.ACTIVE) or {}).get(
+                                "file", "PP-OCRv4"
+                            ),
+                            "language": ocr_languages.ACTIVE,
+                            "installed": [k for k in ocr_languages.LANGUAGES if ocr_languages.ready(k)],
+                            "calls": outer.calls,
+                        },
                     )
                 self.answer(404, {"error": "Unknown path"})
 
@@ -264,6 +276,9 @@ class LocalAPI:
                         return self.answer(413, {"error": "Maximum 16000000 bytes"})
                     data = json.loads(self.rfile.read(length))
                     if self.path == "/v1/ocr":
+                        request_language = data.get("language", ocr_languages.ACTIVE)
+                        if not ocr_languages.ready(request_language):
+                            return self.answer(400, {"error": "Install this OCR model first"})
                         raw = base64.b64decode(data["image"], validate=True)
                         with Image.open(io.BytesIO(raw)) as f:
                             if f.width * f.height > 16000000 or f.format not in [
@@ -274,7 +289,7 @@ class LocalAPI:
                             ]:
                                 raise ValueError()
                             im = f.convert("RGB")
-                        res = core.recognize(im)
+                        res = core.recognize(im, language=request_language)
                     else:
                         text = data["text"]
                         if not isinstance(text, str) or len(text) > 100000:

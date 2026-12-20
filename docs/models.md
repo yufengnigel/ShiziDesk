@@ -6,6 +6,7 @@
 
 ```text
 models/
+├── ocr/                    # 扩展 OCR 模型，由程序或下载工具管理
 ├── migan.onnx
 ├── en_zh/
 │   ├── sentencepiece.model
@@ -20,6 +21,17 @@ models/
     ├── PaddleOCR-VL-1.5.gguf
     └── PaddleOCR-VL-1.5-mmproj.gguf
 ```
+
+## 识别语言
+
+点击左侧语言按钮，选择 **识别语言 → 下载模型 → 保存设置**。也可从项目根目录运行以下任一命令。
+
+```powershell
+.\.venv\Scripts\python.exe tools\fetch_ocr.py ja ko es
+.\.venv\Scripts\python.exe tools\fetch_ocr.py all
+```
+
+第一条安装日语、韩语和西班牙语所需的三个模型。第二条下载全部六个扩展模型，共约 54.8 MB。下载和使用时会核对 SHA-256。离线部署可按[文件清单](../src/ocr-models.json)将对应的 ONNX 文件放入 `models/ocr`，保留文件名。版本来自 [RapidOCR 的模型目录](https://github.com/RapidAI/RapidOCR/blob/main/python/rapidocr/default_models.yaml)，下载地址固定到 ModelScope 上的 v3.10.0。参见[语言与模型对应表](languages.md#ocr-language-codes)。
 
 ## 本地翻译
 

@@ -1,5 +1,10 @@
 """拾字 OCR.  Windows desktop entry point."""
 
+from languages import L
+import languages
+import ocr_languages as ocr
+from PySide6.QtCore import QLocale
+
 import sys
 import os
 import traceback
@@ -114,7 +119,6 @@ class Window(Features, QMainWindow):
         super().__init__()
         self.test = test
         self.init_features()
-        self.setWindowTitle("拾字 OCR 2.0.1")
         self.setMinimumSize(928, 620)
         self.resize(1150, 740)
         self.setAcceptDrops(True)
@@ -133,7 +137,7 @@ class Window(Features, QMainWindow):
         self.api = None
         self.capturing = False
         self.vision_next = ""
-        self.fields = "报价编号，日期，交货期，合计"
+        self.fields = L("报价编号，日期，交货期，合计")
         self.dialog_active = False
         self.quit_soon = False
         self.was_visible = True
@@ -142,26 +146,35 @@ class Window(Features, QMainWindow):
         self.wait_pin = None
         self.hotkey = Hotkey(self)
         self.tray = None
+        self.build_surface()
+        self.current = []
+        self.update_state()
+        self.say(L("会话仅在本次运行中保留，退出前请导出需要的结果。"))
+        self.update_hot()
+        self.bind_actions(test)
+
+    def build_surface(self):
+        self.setWindowTitle(L("拾字 OCR 2.1.0"))
         shell = QWidget()
         self.setCentralWidget(shell)
         layout = horizontal(shell, 0, 0)
         rail = panel("white", LINE, 0)
-        rail.setFixedWidth(224)
+        rail.setFixedWidth(224 if languages.language().startswith("zh") else 252)
         sidebar = vertical(rail, 7, (14, 19, 14, 12))
         mark = QLabel()
         mark.setPixmap(logo(37))
         brand = add(
             horizontal(None, 8, (5, 0, 0, 0)),
             mark,
-            txt("拾字", 22, INK, True),
-            txt("OCR  2.0.1", 13, BLUE, True),
+            txt(L("拾字"), 22 if languages.language().startswith("zh") else 19, INK, True),
+            txt("OCR  2.1.0", 13, BLUE, True),
             0,
         )
-        self.shot = btn("  截图识别", "capture", self.capture, "primary", h=44)
+        self.shot = btn(L("  截图识别"), "capture", self.capture, "primary", h=44)
         self.hottext = txt("", 11, GRAY)
         self.hottext.setAlignment(Qt.AlignCenter)
-        self.files = btn("导入", "file", self.open_files, "line", "可多选图片和 PDF，Ctrl+O", 36)
-        self.paste_btn = btn("粘贴", "paste", self.paste, "line", "粘贴剪贴板中的图片或文件", 36)
+        self.files = btn(L("导入"), "file", self.open_files, "line", L("可多选图片和 PDF，Ctrl+O"), 36)
+        self.paste_btn = btn(L("粘贴"), "paste", self.paste, "line", L("粘贴剪贴板中的图片或文件"), 36)
         add(
             sidebar,
             brand,
@@ -172,8 +185,14 @@ class Window(Features, QMainWindow):
             add(horizontal(None, 7), self.files, self.paste_btn),
         )
         self.rail_tools(sidebar)
-        self.counter = txt("本次会话", 13, GRAY, True)
-        self.clearbtn = btn("", "trash", self.clear_session, tip="清空本次会话，不影响原文件", h=29)
+        self.lang_btn = btn("Language", "language", self.configure, "line", h=32)
+        self.lang_btn.setObjectName("languages")
+        self.lang_btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.lang_btn.setToolTip(L("界面语言") + " / " + L("识别语言"))
+        self.lang_btn.setAccessibleName(L("界面语言") + " / " + L("识别语言"))
+        sidebar.addWidget(self.lang_btn)
+        self.counter = txt(L("本次会话"), 13, GRAY, True)
+        self.clearbtn = btn("", "trash", self.clear_session, tip=L("清空本次会话，不影响原文件"), h=29)
         add(sidebar, add(horizontal(None, 4, (4, 0, 0, 0)), self.counter, 0, self.clearbtn))
         self.list = QListWidget()
         self.list.setVerticalScrollMode(QListWidget.ScrollPerPixel)
@@ -181,7 +200,7 @@ class Window(Features, QMainWindow):
         self.list.currentRowChanged.connect(self.select)
         self.list.setSelectionMode(QListWidget.SingleSelection)
         self.list.setSpacing(1)
-        self.empty = txt("还没有识别记录", 12, "#929bb1")
+        self.empty = txt(L("还没有识别记录"), 12, "#929bb1")
         self.empty.setAlignment(Qt.AlignCenter)
         self.empty_holder = QStackedWidget()
         self.empty_holder.addWidget(self.empty)
@@ -189,25 +208,25 @@ class Window(Features, QMainWindow):
         sidebar.addWidget(self.empty_holder, 1)
         state = QLabel()
         state.setPixmap(icon("local", "#12977d", 18).pixmap(18, 18))
-        self.pref = btn("", "settings", self.configure, tip="快捷键、托盘与 AI 设置", h=33)
+        self.pref = btn("", "settings", self.configure, tip=L("快捷键、托盘与 AI 设置"), h=33)
         add(
             sidebar,
             line(),
             add(
                 horizontal(None, 7, (5, 5, 0, 0)),
                 state,
-                txt("本地离线识别", 12, "#157764", True),
+                txt(L("本地离线识别"), 12, "#157764", True),
                 0,
                 self.pref,
             ),
         )
         layout.addWidget(rail)
         main = vertical(None, 15, (24, 17, 24, 12))
-        self.extractbtn = btn("提取字段", "table", self.extract, "line", h=35)
-        self.batchbtn = btn("批量导出", "save", self.export_many, "line", h=35)
-        self.retry_failed = btn("重试未完成", "refresh", self.retry_pending, "soft", h=35)
-        self.home = btn("", "plus", self.home_page, tip="新建识别，已有结果仍保留在左侧", h=34)
-        self.title = txt("识别工作台", 20, INK, True)
+        self.extractbtn = btn(L("提取字段"), "table", self.extract, "line", h=35)
+        self.batchbtn = btn(L("批量导出"), "save", self.export_many, "line", h=35)
+        self.retry_failed = btn(L("重试未完成"), "refresh", self.retry_pending, "soft", h=35)
+        self.home = btn("", "plus", self.home_page, tip=L("新建识别，已有结果仍保留在左侧"), h=34)
+        self.title = txt(L("识别工作台"), 20, INK, True)
         top = add(
             horizontal(None, 7),
             self.title,
@@ -231,19 +250,90 @@ class Window(Features, QMainWindow):
         self.status = txt("", 12, GRAY)
         self.status.setMinimumWidth(0)
         self.status.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        self.pause_btn = btn("暂停队列", fn=self.pause, role="line", h=28)
-        self.stop_btn = btn("停止", "stop", self.stop, tip="停止后保留已完成的结果", h=28)
-        self.footer = txt(ai.OCR_PROFILES[core.PROFILE] + "  ·  CPU", 11, "#8590a6")
+        self.pause_btn = btn(L("暂停队列"), fn=self.pause, role="line", h=28)
+        self.stop_btn = btn(L("停止"), "stop", self.stop, tip=L("停止后保留已完成的结果"), h=28)
+        self.footer = txt("", 11, "#8590a6")
+        self.language_status()
         row = horizontal(None, 4)
         row.addWidget(self.status, 1)
         add(row, self.pause_btn, self.stop_btn, self.footer)
         main.addWidget(self.progress)
         main.addLayout(row)
         layout.addLayout(main, 1)
-        self.current = []
-        self.update_state()
-        self.say("会话仅在本次运行中保留，退出前请导出需要的结果。")
-        self.update_hot()
+
+    def language_status(self):
+        code = {"zh": "ZH+EN", "zh-Hant": "ZH-TW"}.get(ocr.ACTIVE, ocr.ACTIVE.upper())
+        self.footer.setText(ai.profile_label(core.PROFILE) + " · " + code + " · CPU")
+        self.lang_btn.setText(languages.LOCALES[languages.language()] + "  ·  OCR " + code)
+
+    def apply_languages(self, interface, recognition):
+        if self.job or self.extra or self.api or self.capturing or self.session:
+            return False
+        ocr.activate(recognition)
+        if interface != languages.language():
+            default_fields = self.fields == L("报价编号，日期，交货期，合计")
+            old_demo = L("示例 · 设备配件报价单")
+            idx = self.list.currentRow()
+            tab = self.desk.stack.currentIndex()
+            previous = self.items
+            saved_current = self.current
+            prompt = self.desk.prompt.text()
+            assistant = self.desk.choice.currentIndex()
+            self.setUpdatesEnabled(False)
+            try:
+                languages.select(interface, QApplication.instance())
+                init_style(QApplication.instance())
+                if default_fields:
+                    self.fields = L("报价编号，日期，交货期，合计")
+                for item in previous:
+                    if not item.path and item.label == old_demo:
+                        item.label = L("示例 · 设备配件报价单")
+                old = self.takeCentralWidget()
+                old.hide()
+                old.deleteLater()
+                self.items = []
+                self.rows = {}
+                self.build_surface()
+                self.desk.choice.setCurrentIndex(assistant)
+                self.desk.prompt.setText(prompt)
+                if previous:
+                    self.append_items(previous)
+                    self.list.setCurrentRow(idx)
+                    if idx >= 0:
+                        self.desk.tabs[tab].click()
+                self.current = saved_current
+                if self.local:
+                    self.api_btn.setText(L("API 运行中"))
+                if self.tray:
+                    self.tray.setToolTip(L("拾字 OCR"))
+                    entries = [a for a in self.tray.contextMenu().actions() if not a.isSeparator()]
+                    labels = [
+                        "打开拾字",
+                        "截图识别",
+                        "粘贴图片",
+                        "完成录制或长截图",
+                        "偏好设置",
+                        "退出拾字",
+                    ]
+                    for entry, key in zip(entries, labels):
+                        entry.setText(L(key))
+                self.update_state()
+                self.hottext.setText(
+                    L("未启用全局快捷键")
+                    if self.active_hot == "关闭"
+                    else self.active_hot.replace("+", "  +  ")
+                )
+            finally:
+                self.setUpdatesEnabled(True)
+        self.language_status()
+        if not self.test:
+            st = settings()
+            st.setValue("language", interface)
+            st.setValue("ocrLanguage", recognition)
+            st.sync()
+        return True
+
+    def bind_actions(self, test):
         self.shortcuts = []
         for key, fn in [
             ("Ctrl+O", self.open_files),
@@ -260,17 +350,17 @@ class Window(Features, QMainWindow):
             app.installNativeEventFilter(self.hotkey)
             if QSystemTrayIcon.isSystemTrayAvailable():
                 self.tray = QSystemTrayIcon(QIcon(logo(32)), self)
-                self.tray.setToolTip("拾字 OCR")
+                self.tray.setToolTip(L("拾字 OCR"))
                 menu = QMenu(self)
-                menu.addAction("打开拾字", self.bring)
-                menu.addAction("截图识别", self.capture)
-                menu.addAction("粘贴图片", self.paste)
+                menu.addAction(L("打开拾字"), self.bring)
+                menu.addAction(L("截图识别"), self.capture)
+                menu.addAction(L("粘贴图片"), self.paste)
                 menu.addAction(
-                    "完成录制或长截图", lambda: self.session.finish(True) if self.session else None
+                    L("完成录制或长截图"), lambda: self.session.finish(True) if self.session else None
                 )
                 menu.addSeparator()
-                menu.addAction("偏好设置", self.configure)
-                menu.addAction("退出拾字", self.quit_all)
+                menu.addAction(L("偏好设置"), self.configure)
+                menu.addAction(L("退出拾字"), self.quit_all)
                 self.tray.setContextMenu(menu)
                 self.tray.activated.connect(
                     lambda ev: self.bring()
@@ -295,19 +385,19 @@ class Window(Features, QMainWindow):
             backup = "Ctrl+Alt+Shift+X"
             if self.hotkey.bind(backup):
                 self.active_hot = backup
-                self.hottext.setText("备用  " + backup)
-                msg = "Ctrl+Alt+X 已被占用，本次使用 " + backup + "。可在设置中更换。"
+                self.hottext.setText(L("备用  ") + backup)
+                msg = L("Ctrl+Alt+X 已被占用，本次使用 ") + backup + L("。可在设置中更换。")
                 self.hottext.setToolTip(msg)
                 self.say(msg)
                 return
         if not ok:
-            text = "快捷键已占用" if self.hotkey.last_error == 1409 else "快捷键注册失败"
-            self.hottext.setText(text + "，请在设置中更换")
-            self.say(text + "，可点击“截图识别”或在设置中更换。")
+            text = L("快捷键已占用") if self.hotkey.last_error == 1409 else L("快捷键注册失败")
+            self.hottext.setText(text + L("，请在设置中更换"))
+            self.say(text + L("，可点击“截图识别”或在设置中更换。"))
         else:
             self.active_hot = self.hot
             self.hottext.setText(
-                "未启用全局快捷键" if self.hot == "关闭" else self.hot.replace("+", "  +  ")
+                L("未启用全局快捷键") if self.hot == "关闭" else self.hot.replace("+", "  +  ")
             )
 
     def configure(self):
@@ -317,7 +407,9 @@ class Window(Features, QMainWindow):
         dialog = Preferences(self)
         if dialog.exec() != QDialog.Accepted:
             return
-        self.hot = dialog.hot.currentText()
+        self.hot = (
+            "关闭" if dialog.hot.currentIndex() == dialog.hot.count() - 1 else dialog.hot.currentText()
+        )
         self.clip = dialog.clip.isChecked()
         self.to_tray = dialog.tray.isChecked()
         self.model = dialog.model.text().strip()
@@ -327,7 +419,9 @@ class Window(Features, QMainWindow):
             st = settings()
             for key in ["hot", "clip", "to_tray", "model", "url"]:
                 st.setValue(key, getattr(self, key))
-        self.say("已保存设置")
+        if dialog.languages.isEnabled():
+            self.apply_languages(dialog.languages.ui.currentData(), dialog.languages.ocr.currentData())
+        self.say(L("已保存设置"))
         self.update_hot()
 
     def bring(self):
@@ -380,7 +474,7 @@ class Window(Features, QMainWindow):
         for b in (self.doc_btn, self.vision_btn, self.trans_btn, self.eraser_btn):
             b.setEnabled(not busy and not self.api)
         self.empty_holder.setCurrentIndex(int(bool(self.items)))
-        self.counter.setText(f"本次会话   {len(self.items)}" if self.items else "本次会话")
+        self.counter.setText(L("本次会话   {0}", len(self.items)) if self.items else L("本次会话"))
         self.clearbtn.setVisible(bool(self.items) and not busy and not self.api)
         self.progress.setVisible(busy)
         self.stop_btn.setVisible(busy)
@@ -428,25 +522,25 @@ class Window(Features, QMainWindow):
         if it.error:
             self.say(it.error)
         elif result.get("qr_only"):
-            self.say("已读出二维码内容，可在右侧复制。未自动打开链接。")
+            self.say(L("已读出二维码内容，可在右侧复制。未自动打开链接。"))
         elif result.get("qr_codes"):
-            self.say("已保留图片文字。点击原图下方的“二维码”可查看并复制码内内容。")
+            self.say(L("已保留图片文字。点击原图下方的“二维码”可查看并复制码内内容。"))
         elif result.get("flow_error"):
-            self.say("流程未完成 · " + result["flow_error"])
+            self.say(L("流程未完成 · ") + result["flow_error"])
         elif "text" in result:
             n = len(result.get("uncertain", []))
             hint = (
-                f"有 {n} 处置信度较低，点击“标出文字”查看橙色标记"
+                L("有 {0} 处置信度较低，点击“标出文字”查看橙色标记", n)
                 if n
-                else "拖选原图文字后按 Ctrl+C，滚轮缩放"
+                else L("拖选原图文字后按 Ctrl+C，滚轮缩放")
             )
             self.say(
-                f"识别耗时 {result['elapsed']:.2f} 秒  ·  " + hint
+                L("识别耗时 {0:.2f} 秒  ·  ", result["elapsed"]) + hint
                 if result["text"]
-                else "没有识别到文字，请检查图片或调整方向。"
+                else L("没有识别到文字，请检查图片或调整方向。")
             )
         else:
-            self.say(it.status)
+            self.say(L(it.status))
 
     def remove_current(self):
         if self.job or self.extra or self.api:
@@ -474,8 +568,8 @@ class Window(Features, QMainWindow):
         if (
             QMessageBox.question(
                 self,
-                "清空会话",
-                "清空所有识别结果和未导出的编辑？原文件不会被删除。",
+                L("清空会话"),
+                L("清空所有识别结果和未导出的编辑？原文件不会被删除。"),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No,
             )
@@ -493,21 +587,23 @@ class Window(Features, QMainWindow):
         self.desk.table.clear()
         self.home_page()
         self.update_state()
-        self.say("已清空本次会话")
+        self.say(L("已清空本次会话"))
 
-    def start_job(self, entries, *, auto=False, pin=False):
+    def start_job(self, entries, *, auto=False, pin=False, language=None):
         if self.job or self.extra or self.session:
-            self.say("请等待当前任务完成，或先停止队列。")
+            self.say(L("请等待当前任务完成，或先停止队列。"))
             return
         if not entries:
             return
         self.current = []
         self.copy_next = auto
         self.pin_next = pin
-        self.pause_btn.setText("暂停队列")
+        self.pause_btn.setText(L("暂停队列"))
         self.progress.setRange(0, 0)
-        self.say("正在准备本地识别…")
+        self.say(L("正在准备本地识别…"))
         self.job = Queue(entries)
+        if language:
+            self.job.language = language
         self.job.ready.connect(self.append_items)
         ops = self.library.data["flows"].get(self.library.data["auto"])
         if ops:
@@ -523,8 +619,9 @@ class Window(Features, QMainWindow):
         it.status = status
         self.rows[it].refresh()
         count = self.current.index(it) + 1
-        if "等待" in status:
-            status = "等待本机批量处理条件（可用内存 ≥ 8 GB，提交率 < 80%，队列空闲）"
+        status = L(status)
+        if "等待" in it.status:
+            status = L("等待本机批量处理条件（可用内存 ≥ 8 GB，提交率 < 80%，队列空闲）")
         self.say(f"{count}/{len(self.current)}   {status}")
         if it is self.desk.item:
             self.desk.editor.setPlaceholderText(status + "…")
@@ -564,7 +661,7 @@ class Window(Features, QMainWindow):
                 it.status = "已停止"
                 self.rows[it].refresh()
                 if it is self.desk.item:
-                    self.desk.editor.setPlaceholderText("已停止，点击重新识别可单独处理。")
+                    self.desk.editor.setPlaceholderText(L("已停止，点击重新识别可单独处理。"))
         self.update_state()
         if self.quit_soon:
             if not self.api:
@@ -586,35 +683,37 @@ class Window(Features, QMainWindow):
                     and self.current[0].result.get("text")
                     and not self.current[0].result.get("qr_only")
                 ):
-                    self.say("识别完成，文字已复制到剪贴板")
+                    self.say(L("识别完成，文字已复制到剪贴板"))
             else:
                 n = sum(bool(it.result.get("text")) for it in self.current)
-                self.say(f"已处理 {len(self.current)} 项，识别到文字 {n} 项。可逐项校对或批量导出。")
+                self.say(
+                    L("已处理 {0} 项，识别到文字 {1} 项。可逐项校对或批量导出。", len(self.current), n)
+                )
             if any(it.result.get("flow_error") for it in self.current):
-                self.say("部分流程执行失败，已保留原识别结果。请检查工作流和插件。")
+                self.say(L("部分流程执行失败，已保留原识别结果。请检查工作流和插件。"))
 
     def stop(self):
         if self.extra:
             self.extra.stop.set()
-            self.say("正在停止本地处理…")
+            self.say(L("正在停止本地处理…"))
         if self.job:
             self.job.cancel()
-            self.say("正在安全停止，当前页结束后退出队列。")
+            self.say(L("正在安全停止，当前页结束后退出队列。"))
 
     def pause(self):
         if not self.job:
             return
         if self.job.resume.is_set():
             self.job.resume.clear()
-            self.pause_btn.setText("继续队列")
-            self.say("当前页处理完后暂停")
+            self.pause_btn.setText(L("继续队列"))
+            self.say(L("当前页处理完后暂停"))
         else:
             self.job.resume.set()
-            self.pause_btn.setText("暂停队列")
-            self.say("继续处理队列")
+            self.pause_btn.setText(L("暂停队列"))
+            self.say(L("继续处理队列"))
 
     def demo(self):
-        self.start_job([Item("示例 · 设备配件报价单", image=qimage(core.sample()))])
+        self.start_job([Item(L("示例 · 设备配件报价单"), image=qimage(core.sample()))], language="zh")
 
     def retry_pending(self):
         entries = [it for it in self.items if it.path and "text" not in it.result]
@@ -634,7 +733,7 @@ class Window(Features, QMainWindow):
         if (
             it.result.get("text")
             and QMessageBox.question(
-                self, "重新识别", "将重新识别原图，当前页的文字和表格修改会被替换。继续吗？"
+                self, L("重新识别"), L("将重新识别原图，当前页的文字和表格修改会被替换。继续吗？")
             )
             != QMessageBox.Yes
         ):
@@ -652,7 +751,7 @@ class Window(Features, QMainWindow):
         self.start_job(
             [
                 Item(
-                    "旋转 · " + self.desk.item.label,
+                    L("旋转 · ") + self.desk.item.label,
                     image=self.desk.view.im.transformed(QTransform().rotate(90)),
                 )
             ]
@@ -662,7 +761,10 @@ class Window(Features, QMainWindow):
         if self.job or self.extra:
             return
         files = QFileDialog.getOpenFileNames(
-            self, "导入图片或 PDF", "", "图片与 PDF (*.png *.jpeg *.jpg *.webp *.bmp *.tif *.tiff *.pdf)"
+            self,
+            L("导入图片或 PDF"),
+            "",
+            L("图片与 PDF (*.png *.jpeg *.jpg *.webp *.bmp *.tif *.tiff *.pdf)"),
         )[0]
         if files:
             self.import_files(files)
@@ -680,14 +782,14 @@ class Window(Features, QMainWindow):
             elif f.is_file() and f.suffix.lower() in core.EXT:
                 files.append(str(f))
         if not files:
-            self.say("未找到可识别的图片或 PDF 文件。")
+            self.say(L("未找到可识别的图片或 PDF 文件。"))
             return
         files = list(dict.fromkeys(files))
         if len(files) == 1 and files[0].lower().endswith(".pdf"):
             try:
                 count = core.pages(files[0])
             except Exception:
-                self.say("PDF 无法打开，请检查文件是否损坏或受密码保护。")
+                self.say(L("PDF 无法打开，请检查文件是否损坏或受密码保护。"))
                 return
             if count > 1:
                 choice = PdfPages(self, files[0], count)
@@ -712,7 +814,7 @@ class Window(Features, QMainWindow):
             return
         self.bring()
         if self.job or self.extra:
-            self.say("当前任务尚未结束")
+            self.say(L("当前任务尚未结束"))
             return
         d = QApplication.clipboard().mimeData()
         if d and d.hasUrls() and any(x.isLocalFile() for x in d.urls()):
@@ -720,9 +822,9 @@ class Window(Features, QMainWindow):
         elif d and d.hasImage():
             im = QApplication.clipboard().image()
             if not im.isNull():
-                self.start_job([Item("剪贴板 · " + self.stamp(), image=im.copy())])
+                self.start_job([Item(L("剪贴板 · ") + self.stamp(), image=im.copy())])
         else:
-            self.say("剪贴板里没有图片，请先复制一张图片或文件。")
+            self.say(L("剪贴板里没有图片，请先复制一张图片或文件。"))
 
     def dragEnterEvent(self, e):
         if not self.job and e.mimeData().hasUrls():
@@ -757,7 +859,7 @@ class Window(Features, QMainWindow):
                 if not pix.isNull():
                     captures.append((pix.toImage(), screen.geometry(), pix.devicePixelRatio()))
             if not captures:
-                raise RuntimeError("没有可截取的屏幕")
+                raise RuntimeError(L("没有可截取的屏幕"))
             for im, geo, dpr in captures:
                 layer = Capture(im, geo, dpr, rects)
                 layer.set_intent(self.intent)
@@ -774,7 +876,7 @@ class Window(Features, QMainWindow):
         except Exception:
             self.captured("cancel", QImage())
             self.bring()
-            self.say("截屏失败，请检查系统权限或显示器状态。")
+            self.say(L("截屏失败，请检查系统权限或显示器状态。"))
 
     def captured(self, act, im):
         layer = self.sender()
@@ -789,11 +891,11 @@ class Window(Features, QMainWindow):
             if self.was_visible:
                 self.bring()
             if act == "color":
-                self.say("已复制颜色值")
+                self.say(L("已复制颜色值"))
             return
         if im.isNull():
             self.bring()
-            self.say("选区为空，请重新框选")
+            self.say(L("选区为空，请重新框选"))
             return
         if act in ("scroll", "manual", "mp4", "gif"):
             self.media_start(act, region)
@@ -809,7 +911,7 @@ class Window(Features, QMainWindow):
                 self.bring()
             if act == "copy":
                 QApplication.clipboard().setImage(im)
-                self.say("已复制截图")
+                self.say(L("已复制截图"))
             else:
                 self.save_image(im)
             return
@@ -820,7 +922,9 @@ class Window(Features, QMainWindow):
         else:
             self.bring()
         self.start_job(
-            [Item("截图 · " + self.stamp(), image=im)], auto=act == "ocr" and self.clip, pin=act == "pin"
+            [Item(L("截图 · ") + self.stamp(), image=im)],
+            auto=act == "ocr" and self.clip,
+            pin=act == "pin",
         )
 
     def open_pin(self, im, boxes):
@@ -842,13 +946,13 @@ class Window(Features, QMainWindow):
         try:
             code = "\n".join(values) if values else core.read_qr(pil(im))
         except Exception:
-            self.say("二维码解码异常，请检查程序是否完整解压后重试。")
+            self.say(L("二维码解码异常，请检查程序是否完整解压后重试。"))
             return
         if not code:
-            self.say("未读到完整二维码，请保留四周白边，避免裁掉定位方块。")
+            self.say(L("未读到完整二维码，请保留四周白边，避免裁掉定位方块。"))
             return
         win = QDialog(self)
-        win.setWindowTitle("二维码内容")
+        win.setWindowTitle(L("二维码内容"))
         win.resize(515, 260)
         col = vertical(win, 12, 17)
         preview = QPlainTextEdit()
@@ -856,42 +960,42 @@ class Window(Features, QMainWindow):
         preview.setPlainText(code)
         add(
             col,
-            txt("二维码内容", 15, INK, True),
+            txt(L("二维码内容"), 15, INK, True),
             preview,
-            txt("仅显示文字，链接不会自动打开。", 12, GRAY),
+            txt(L("仅显示文字，链接不会自动打开。"), 12, GRAY),
             add(
                 horizontal(),
                 0,
-                btn("取消", fn=win.reject, role="line"),
-                btn("复制内容", "copy", win.accept, "primary"),
+                btn(L("取消"), fn=win.reject, role="line"),
+                btn(L("复制内容"), "copy", win.accept, "primary"),
             ),
         )
         if win.exec() == QDialog.Accepted:
             QApplication.clipboard().setText(code)
-            self.say("已复制二维码内容")
+            self.say(L("已复制二维码内容"))
         win.deleteLater()
 
     def guard_path(self, path, extensions):
         target = Path(path).resolve()
         if target.suffix.lower() not in extensions:
-            raise ValueError("请选择匹配的文件扩展名")
+            raise ValueError(L("请选择匹配的文件扩展名"))
         if any(it.path and Path(it.path).resolve() == target for it in self.items):
-            raise ValueError("请另存到其他位置，保留已导入的原文件")
+            raise ValueError(L("请另存到其他位置，保留已导入的原文件"))
 
     def save_image(self, im=None):
         im = im if im is not None else self.desk.view.im
         if im.isNull():
             return
-        filename = "拾字-" + QDateTime.currentDateTime().toString("yyyyMMdd-HHmmss") + ".png"
-        path = QFileDialog.getSaveFileName(self, "保存图片", filename, "PNG 图片 (*.png)")[0]
+        filename = L("拾字-") + QDateTime.currentDateTime().toString("yyyyMMdd-HHmmss") + ".png"
+        path = QFileDialog.getSaveFileName(self, L("保存图片"), filename, L("PNG 图片 (*.png)"))[0]
         if path:
             try:
                 self.guard_path(path, [".png"])
                 if not im.save(path, "PNG"):
-                    raise OSError("无法写入文件，请更换保存位置")
-                self.say("已保存图片")
+                    raise OSError(L("无法写入文件，请更换保存位置"))
+                self.say(L("已保存图片"))
             except Exception as e:
-                QMessageBox.warning(self, "保存失败", str(e))
+                QMessageBox.warning(self, L("保存失败"), str(e))
 
     def export_one(self):
         desk = self.desk
@@ -901,12 +1005,12 @@ class Window(Features, QMainWindow):
         name = (
             Path(desk.item.path).stem
             if desk.item.path
-            else "拾字-" + QDate.currentDate().toString("yyyyMMdd")
+            else L("拾字-") + QDate.currentDate().toString("yyyyMMdd")
         )
         tab_opts = (
-            "Excel (*.xlsx)" if tab == 1 else "Word 文档 (*.docx);;纯文本 (*.txt);;Markdown (*.md)"
+            "Excel (*.xlsx)" if tab == 1 else L("Word 文档 (*.docx);;纯文本 (*.txt);;Markdown (*.md)")
         )
-        path, chosen = QFileDialog.getSaveFileName(self, "导出当前结果", name, tab_opts)
+        path, chosen = QFileDialog.getSaveFileName(self, L("导出当前结果"), name, tab_opts)
         if not path:
             return
         try:
@@ -916,9 +1020,9 @@ class Window(Features, QMainWindow):
             else:
                 self.guard_path(path, [".txt", ".md", ".docx"])
                 core.export_text(path, [(name, desk.content())])
-            self.say("已导出  " + Path(path).name)
+            self.say(L("已导出  ") + Path(path).name)
         except Exception as ex:
-            QMessageBox.warning(self, "无法导出", str(ex)[:180])
+            QMessageBox.warning(self, L("无法导出"), str(ex)[:180])
 
     def export_many(self):
         items = self.good()
@@ -927,8 +1031,8 @@ class Window(Features, QMainWindow):
         if any(it.result.get("ai") for it in items):
             choice = QMessageBox.question(
                 self,
-                "导出内容",
-                "使用“处理”页的结果导出？没有处理结果的项将保留原识别文字。",
+                L("导出内容"),
+                L("使用“处理”页的结果导出？没有处理结果的项将保留原识别文字。"),
                 QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel,
                 QMessageBox.No,
             )
@@ -937,9 +1041,9 @@ class Window(Features, QMainWindow):
             if choice == QMessageBox.Yes:
                 path, _ = QFileDialog.getSaveFileName(
                     self,
-                    "批量导出处理结果",
-                    "拾字处理结果",
-                    "Word (*.docx);;Markdown (*.md);;纯文本 (*.txt)",
+                    L("批量导出处理结果"),
+                    L("拾字处理结果"),
+                    L("Word (*.docx);;Markdown (*.md);;纯文本 (*.txt)"),
                 )
                 if path:
                     try:
@@ -947,15 +1051,17 @@ class Window(Features, QMainWindow):
                         core.export_text(
                             path, [(it.label, it.result.get("ai") or it.result["text"]) for it in items]
                         )
-                        self.say(f"已导出 {len(items)} 项")
+                        self.say(L("已导出 {0} 项", len(items)))
                     except Exception as e:
-                        QMessageBox.warning(self, "导出失败", str(e))
+                        QMessageBox.warning(self, L("导出失败"), str(e))
                 return
         path, _ = QFileDialog.getSaveFileName(
             self,
-            "批量导出已完成的结果",
-            "拾字汇总",
-            "Excel 每项一张工作表 (*.xlsx);;Word 合并文档 (*.docx);;合并纯文本 (*.txt);;Markdown (*.md)",
+            L("批量导出已完成的结果"),
+            L("拾字汇总"),
+            L(
+                "Excel 每项一张工作表 (*.xlsx);;Word 合并文档 (*.docx);;合并纯文本 (*.txt);;Markdown (*.md)"
+            ),
         )
         if not path:
             return
@@ -974,9 +1080,9 @@ class Window(Features, QMainWindow):
                 )
             else:
                 core.export_text(path, [(it.label, it.result["text"]) for it in items])
-            self.say(f"已批量导出 {len(items)} 项")
+            self.say(L("已批量导出 {0} 项", len(items)))
         except Exception as ex:
-            QMessageBox.warning(self, "无法导出", str(ex)[:180])
+            QMessageBox.warning(self, L("无法导出"), str(ex)[:180])
 
     def extract(self):
         if self.good():
@@ -985,29 +1091,34 @@ class Window(Features, QMainWindow):
     def assist(self):
         it = self.desk.item
         if not it or not it.result.get("text") or self.api or self.extra or self.job:
-            self.say("请等待识别完成后再试。")
+            self.say(L("请等待识别完成后再试。"))
             return
         if not self.url or not self.model:
             self.configure()
             if not self.url or not self.model:
                 return
         prompts = [
-            "翻译成自然的简体中文，保留数字和型号，仅返回译文。",
+            L("翻译成自然的简体中文，保留数字和型号，仅返回译文。"),
             "Translate to English. Keep all numbers and model identifiers. Return only the translation.",
-            "仅校对 OCR 错字，保留原格式、数字和型号。",
-            "提炼原文要点，保留关键数字。",
+            L("仅校对 OCR 错字，保留原格式、数字和型号。"),
+            L("提炼原文要点，保留关键数字。"),
             self.desk.prompt.text().strip(),
         ]
         prompt = prompts[self.desk.choice.currentIndex()]
         body = it.result["text"]
         if not prompt:
-            self.say("请输入处理指令。")
+            self.say(L("请输入处理指令。"))
             return
         if (
             QMessageBox.question(
                 self,
-                "确认处理文字",
-                f"将本页 {len(body)} 字与处理指令发送至\n{self.url}\n模型  {self.model}\n\n不包含原图。请确认内容适合发送，服务商可能计费。",
+                L("确认处理文字"),
+                L(
+                    "将本页 {0} 字与处理指令发送至\n{1}\n模型  {2}\n\n不包含原图。请确认内容适合发送，服务商可能计费。",
+                    len(body),
+                    self.url,
+                    self.model,
+                ),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No,
             )
@@ -1020,14 +1131,14 @@ class Window(Features, QMainWindow):
         self.api.start()
         self.desk.ask.setEnabled(False)
         self.update_state()
-        self.say("正在处理文字…")
+        self.say(L("正在处理文字…"))
 
     def received(self, it, result, ok):
         if ok:
             it.result["ai"] = result
             if it is self.desk.item:
                 self.desk.ai.setPlainText(result)
-        self.say("已返回处理结果" if ok else result)
+        self.say(L("已返回处理结果") if ok else result)
 
     def api_finished(self):
         self.api.deleteLater()
@@ -1057,7 +1168,7 @@ class Window(Features, QMainWindow):
         if self.job or self.extra or self.api:
             self.quit_soon = True
             self.stop()
-            self.say("正在结束当前任务，完成后将自动退出…")
+            self.say(L("正在结束当前任务，完成后将自动退出…"))
             e.ignore()
             return
         self.quit_soon = True
@@ -1087,7 +1198,12 @@ def start():
     if "--self-test" in sys.argv:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
     app = QApplication(sys.argv)
-    app.setApplicationName("拾字 OCR")
+    checking = "--self-test" in sys.argv
+    pref = settings()
+    languages.select("zh" if checking else languages.initial(pref, QLocale.system().name()), app)
+    requested = "zh" if checking else pref.value("ocrLanguage", "zh")
+    missing = requested not in ocr.LANGUAGES or not ocr.ready(requested)
+    ocr.activate("zh" if missing else requested)
     app.setQuitOnLastWindowClosed(False)
     init_style(app)
     if "--self-test" in sys.argv:
@@ -1104,6 +1220,8 @@ def start():
     server.setSocketOptions(QLocalServer.UserAccessOption)
     server.listen(key)
     w = Window()
+    if missing:
+        w.say(L("识别模型缺失，已切回中文和英文。"))
 
     def focus_existing():
         other = server.nextPendingConnection()

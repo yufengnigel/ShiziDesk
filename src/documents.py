@@ -1,5 +1,7 @@
 """Reflow OCR blocks into editable documents. Never execute or fetch embedded HTML."""
 
+from languages import L
+
 import re
 import statistics
 import html
@@ -130,7 +132,7 @@ def blocks(result):
 
     base = statistics.median(h(r) for r in groups)
     start = end = -1
-    if result.get("kind") == "有框表格" and cells:
+    if result.get("kind") == L("有框表格") and cells:
         bounds = result.get("table_span", [])
         if bounds:
             start, end = bounds
@@ -138,7 +140,7 @@ def blocks(result):
             eligible = [i for i, r in enumerate(groups) if len(r) >= max(2, len(cells[0]) * 0.6)]
             if eligible:
                 start, end = eligible[0], eligible[-1] + 1
-    if start < 0 and result.get("kind") != "解析表格" and lines == raw:
+    if start < 0 and result.get("kind") != L("解析表格") and lines == raw:
         ordered = columns(groups)
         if ordered:
             groups = ordered
@@ -148,7 +150,7 @@ def blocks(result):
         start = end = -1
     if (
         start < 0
-        and result.get("kind") == "按位置分列"
+        and result.get("kind") == L("按位置分列")
         and len(cells) >= 2
         and len(cells[0]) >= 3
         and lines == raw
@@ -170,7 +172,7 @@ def blocks(result):
             ):
                 kind = "heading"
         parts.append((kind, line))
-    if result.get("kind") == "解析表格" and cells:
+    if result.get("kind") == L("解析表格") and cells:
         parts.append(("table", cells))
     return parts
 
@@ -216,7 +218,7 @@ def word(path, results):
                 if not n:
                     continue
                 if n > 63 or len(val) * n > 24000:
-                    raise ValueError("表格列数或单元格过多，建议单独导出 Excel。")
+                    raise ValueError(L("表格列数或单元格过多，建议单独导出 Excel。"))
                 table = doc.add_table(rows=0, cols=n)
                 table.style = "Table Grid"
                 for i, row in enumerate(val):

@@ -1,5 +1,6 @@
+from languages import L
 from PySide6.QtCore import QEvent
-from PySide6.QtGui import QColor, QImage, QKeySequence, QTextCursor, Qt
+from PySide6.QtGui import QIcon, QColor, QImage, QKeySequence, QTextCursor, Qt
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -51,15 +52,15 @@ class Start(QWidget):
                 118,
             )
         )
-        title = txt("把图片里的文字变成可编辑的内容", 21, INK, True)
-        hint = txt("拖入图片或 PDF，也可以直接粘贴剪贴板中的图片", 14, GRAY)
+        title = txt(L("把图片里的文字变成可编辑的内容"), 21, INK, True)
+        hint = txt(L("拖入图片或 PDF，也可以直接粘贴剪贴板中的图片"), 14, GRAY)
         for part in (title, hint):
             part.setAlignment(Qt.AlignCenter)
         act = add(
             horizontal(None, 12),
             0,
-            btn(" 选择文件", "file", w.open_files, "primary", h=41),
-            btn(" 粘贴图片   Ctrl+V", "paste", w.paste, "line", h=41),
+            btn(L(" 选择文件"), "file", w.open_files, "primary", h=41),
+            btn(L(" 粘贴图片   Ctrl+V"), "paste", w.paste, "line", h=41),
             0,
         )
         add(h, art, title, hint, 12, act, 0)
@@ -70,17 +71,17 @@ class Start(QWidget):
         ic.setPixmap(icon("table", BLUE, 24).pixmap(24, 24))
         desc = add(
             vertical(None, 5),
-            txt("试试一张报价单", 14, "#322980", True),
-            txt("在原图上选字，或把表格导出为 Excel", 12, "#69679b"),
+            txt(L("试试一张报价单"), 14, "#322980", True),
+            txt(L("在原图上选字，或把表格导出为 Excel"), 12, "#69679b"),
         )
-        add(r, ic, desc, 0, btn("识别示例  →", None, w.demo, "line", h=36))
+        add(r, ic, desc, 0, btn(L("识别示例  →"), None, w.demo, "line", h=36))
         layout.addWidget(sample)
         row = horizontal(None, 11)
         self.quick = []
         for key, caption, detail, action in [
-            ("language", "截图翻译", "中英原位互译", "translate"),
-            ("eraser", "截图擦除", "画笔与框选修复", "erase"),
-            ("ai", "视觉识别", "表格、公式与印章", "vision"),
+            ("language", L("截图翻译"), L("中英原位互译"), "translate"),
+            ("eraser", L("截图擦除"), L("画笔与框选修复"), "erase"),
+            ("ai", L("视觉识别"), L("表格、公式与印章"), "vision"),
         ]:
             cell = QPushButton()
             cell.setStyleSheet(
@@ -105,7 +106,9 @@ class Start(QWidget):
 
                 menu = QMenu(cell)
                 for task in intelligence.VISION_TASKS:
-                    menu.addAction("截图 · " + task, lambda checked=False, k=task: w.capture("vl-" + k))
+                    menu.addAction(
+                        L("截图 · ") + L(task), lambda checked=False, k=task: w.capture("vl-" + k)
+                    )
                 cell.setMenu(menu)
             else:
                 cell.clicked.connect(lambda checked=False, k=action: w.capture(k))
@@ -138,8 +141,12 @@ class TaskRow(QWidget):
     def refresh(self):
         x = self.item
         self.sub.setText(
-            x.status
-            + (f"  ·  {len(x.result['text'])} 字" if "text" in x.result and x.result["text"] else "")
+            L(x.status)
+            + (
+                L("  ·  {0} 字", len(x.result["text"]))
+                if "text" in x.result and x.result["text"]
+                else ""
+            )
         )
         c = "#128574" if x.status in ("已完成", "已读出二维码") else "#c74e37" if x.error else "#727d94"
         self.sub.setStyleSheet("color:" + c + ";")
@@ -162,10 +169,10 @@ class Desk(QWidget):
         self.name = txt("", 17, INK, True)
         self.name.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         self.name.setMinimumWidth(42)
-        self.retry = btn("重新识别", "refresh", w.rerun, "line", h=34)
-        self.pin = btn("置顶贴图", "pin", w.pin_current, "line", h=34)
-        self.save = btn("", "save", w.save_image, tip="保存原图", h=34)
-        self.more = btn("", "close", w.remove_current, tip="从会话里移除这项", h=34)
+        self.retry = btn(L("重新识别"), "refresh", w.rerun, "line", h=34)
+        self.pin = btn(L("置顶贴图"), "pin", w.pin_current, "line", h=34)
+        self.save = btn("", "save", w.save_image, tip=L("保存原图"), h=34)
+        self.more = btn("", "close", w.remove_current, tip=L("从会话里移除这项"), h=34)
         head = horizontal(None, 7)
         head.addWidget(self.name, 1)
         add(head, self.retry, self.save, self.pin, self.more)
@@ -181,10 +188,10 @@ class Desk(QWidget):
         self.dims = txt("", 11, GRAY)
         self.dims.setMinimumWidth(0)
         self.dims.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        self.show = btn("标出文字", None, self.toggle_boxes, "soft", h=28)
+        self.show = btn(L("标出文字"), None, self.toggle_boxes, "soft", h=28)
         self.show.setCheckable(True)
         bar = horizontal(None, 9, (15, 10, 11, 10))
-        add(bar, txt("原图", 14, INK, True))
+        add(bar, txt(L("原图"), 14, INK, True))
         bar.addWidget(self.dims, 1)
         bar.addWidget(self.show)
         self.scale = txt("100%", 12, GRAY)
@@ -192,19 +199,19 @@ class Desk(QWidget):
         self.scale.setAlignment(Qt.AlignCenter)
         self.view.scaleChanged.connect(self.scale.setText)
         self.view.notice.connect(w.say)
-        self.turn = btn("", "rotate", w.rotate, tip="顺时针旋转并重新识别", h=31)
-        self.qrbtn = btn("扫码", "qr", w.scan_qr, tip="在本机读取二维码，链接不会自动打开", h=31)
+        self.turn = btn("", "rotate", w.rotate, tip=L("顺时针旋转并重新识别"), h=31)
+        self.qrbtn = btn(L("扫码"), "qr", w.scan_qr, tip=L("在本机读取二维码，链接不会自动打开"), h=31)
         self.qrbtn.setStyleSheet("QPushButton{padding:0 5px;}")
         bottom = add(
             horizontal(None, 3, (5, 7, 5, 7)),
             self.turn,
             self.qrbtn,
             0,
-            btn("", "minus", lambda: self.view.move_zoom(1 / 1.25), tip="缩小", h=31),
+            btn("", "minus", lambda: self.view.move_zoom(1 / 1.25), tip=L("缩小"), h=31),
             self.scale,
-            btn("", "plus", lambda: self.view.move_zoom(1.25), tip="放大", h=31),
+            btn("", "plus", lambda: self.view.move_zoom(1.25), tip=L("放大"), h=31),
             0,
-            btn("", "fit", self.view.fit, tip="适应窗口", h=31),
+            btn("", "fit", self.view.fit, tip=L("适应窗口"), h=31),
         )
         add(section_layout, bar, line())
         section_layout.addWidget(self.view, 1)
@@ -216,18 +223,20 @@ class Desk(QWidget):
         tabs = horizontal(None, 3, (10, 8, 10, 8))
         self.tabs = []
         self.group = QButtonGroup(self)
-        for i, (title, key) in enumerate([("文字", "plain"), ("表格", "table"), ("处理", "ai")]):
+        for i, (title, key) in enumerate(
+            [(L("文字"), "plain"), (L("表格"), "table"), (L("处理"), "ai")]
+        ):
             b = btn(title, key, lambda n=i: self.switch(n), h=32)
             b.setCheckable(True)
             self.group.addButton(b, i)
             self.tabs.append(b)
             tabs.addWidget(b)
-        self.merge = btn("合并行", fn=self.join, tip="去掉行末换行，可用 Ctrl+Z 撤销", h=29)
+        self.merge = btn(L("合并行"), fn=self.join, tip=L("去掉行末换行，可用 Ctrl+Z 撤销"), h=29)
         add(tabs, 0, self.merge)
         self.editor = QPlainTextEdit()
         self.editor.setFont(font(16))
         self.editor.setStyleSheet("QPlainTextEdit{padding:12px;}")
-        self.editor.setPlaceholderText("识别结果会显示在这里")
+        self.editor.setPlaceholderText(L("识别结果会显示在这里"))
         self.editor.setLineWrapMode(QPlainTextEdit.WidgetWidth)
         self.editor.textChanged.connect(self.changed)
         self.table = QTableWidget()
@@ -243,17 +252,21 @@ class Desk(QWidget):
         self.ai = QPlainTextEdit()
         self.ai.setFont(font(15))
         self.ai.setPlaceholderText(
-            "本地翻译、视觉识别和工作流的结果会显示在这里。上方“调用服务”使用你配置的 AI 接口，发送前需确认。"
+            L(
+                "本地翻译、视觉识别和工作流的结果会显示在这里。上方“调用服务”使用你配置的 AI 接口，发送前需确认。"
+            )
         )
         self.ai.setStyleSheet("QPlainTextEdit{padding:9px;}")
         self.ai.textChanged.connect(self.ai_changed)
         ai_page = QWidget()
         ai_l = vertical(ai_page, 7, (10, 10, 10, 6))
-        self.ask = btn("调用服务", "ai", w.assist, "soft", h=35)
+        self.ask = btn(L("调用服务"), "ai", w.assist, "soft", h=35)
         self.choice = QComboBox()
-        self.choice.addItems(["翻译为中文", "翻译为英文", "校对错字", "整理成要点", "自定义指令"])
+        self.choice.addItems(
+            [L("翻译为中文"), L("翻译为英文"), L("校对错字"), L("整理成要点"), L("自定义指令")]
+        )
         self.prompt = QLineEdit()
-        self.prompt.setPlaceholderText("输入你希望 AI 完成的任务")
+        self.prompt.setPlaceholderText(L("输入你希望 AI 完成的任务"))
         self.choice.currentIndexChanged.connect(lambda i: self.prompt.setVisible(i == 4))
         self.prompt.hide()
         slot = horizontal()
@@ -265,14 +278,18 @@ class Desk(QWidget):
         self.meta = txt("", 11, GRAY)
         self.meta.setWordWrap(True)
         self.meta.setMinimumHeight(20)
-        self.exp = btn("导出", "save", w.export_one, "line", h=36)
-        self.copybtn = btn("复制文字", "copy", self.copy, "primary", h=36)
+        self.exp = btn(L("导出"), "save", w.export_one, "line", h=36)
+        self.copybtn = btn(L("复制文字"), "copy", self.copy, "primary", h=36)
         bottom = horizontal(None, 7, (10, 10, 10, 10))
         bottom.addWidget(self.meta, 1)
         add(bottom, self.exp, self.copybtn)
         add(r, tabs, line())
         r.addWidget(self.stack, 1)
         add(r, line(), bottom)
+        self.results_pane = right
+        self.tab_icons = [b.icon() for b in self.tabs]
+        self.compact = None
+        right.installEventFilter(self)
         self.split.addWidget(right)
         self.split.setSizes([485, 420])
         self.split.setStretchFactor(0, 1)
@@ -289,15 +306,17 @@ class Desk(QWidget):
         self.stack.setCurrentIndex(n)
         qr_only = bool(self.item and self.item.result.get("qr_only"))
         self.merge.setVisible(n == 0 and not qr_only)
-        self.copybtn.setText(["复制内容" if qr_only else "复制文字", "复制表格", "复制结果"][n])
+        self.copybtn.setText(
+            [L("复制内容") if qr_only else L("复制文字"), L("复制表格"), L("复制结果")][n]
+        )
         self.refresh_meta()
 
     def refresh_meta(self):
         t = self.stack.currentIndex()
         s = (
-            (self.item.result.get("kind", "") if self.item else "")
+            (L(self.item.result.get("kind", "")) if self.item else "")
             if t == 1
-            else f"{len(self.content())} 字"
+            else L("{0} 字", len(self.content()))
         )
         self.meta.setText(s)
         self.copybtn.setEnabled(bool(self.content().strip()))
@@ -318,17 +337,31 @@ class Desk(QWidget):
         cur = self.editor.textCursor()
         cur.select(QTextCursor.Document)
         cur.insertText(s.replace("\n", ""))
-        self.w.say("已合并换行，可在文本中按 Ctrl+Z 撤销")
+        self.w.say(L("已合并换行，可在文本中按 Ctrl+Z 撤销"))
 
     def copy(self):
         if not self.content():
             return
         QApplication.clipboard().setText(self.content())
         self.w.say(
-            "已复制表格，可直接粘贴到 Excel" if self.stack.currentIndex() == 1 else "已复制到剪贴板"
+            L("已复制表格，可直接粘贴到 Excel")
+            if self.stack.currentIndex() == 1
+            else L("已复制到剪贴板")
         )
 
     def eventFilter(self, obj, ev):
+        if obj is getattr(self, "results_pane", None) and ev.type() == QEvent.Resize:
+            compact = obj.width() < 398
+            if compact != self.compact:
+                self.compact = compact
+                for b, ico in zip(self.tabs, self.tab_icons):
+                    b.setIcon(QIcon() if compact else ico)
+                for b in [*self.tabs, self.merge, self.copybtn, self.exp]:
+                    b.setStyleSheet("QPushButton{padding:0 4px;}" if compact else "")
+                for b, key in [(self.copybtn, "copy"), (self.exp, "save")]:
+                    b.setIcon(
+                        QIcon() if compact else icon(key, "white" if b is self.copybtn else "#45526c")
+                    )
         if obj == self.table and ev.type() == QEvent.KeyPress and ev.matches(QKeySequence.Copy):
             idx = self.table.selectedRanges()
             if idx:
@@ -339,7 +372,7 @@ class Desk(QWidget):
                     for row in data[a.topRow() : a.bottomRow() + 1]
                 )
                 QApplication.clipboard().setText(val)
-                self.w.say("已复制选中的单元格")
+                self.w.say(L("已复制选中的单元格"))
             else:
                 self.copy()
             return True
@@ -369,10 +402,10 @@ class Desk(QWidget):
             self.fill_grid(grid)
 
         for label, key in [
-            ("在下方插入行", "row"),
-            ("在右侧插入列", "col"),
-            ("删除此行", "dr"),
-            ("删除此列", "dc"),
+            (L("在下方插入行"), "row"),
+            (L("在右侧插入列"), "col"),
+            (L("删除此行"), "dr"),
+            (L("删除此列"), "dc"),
         ]:
             menu.addAction(label, lambda x=False, k=key: modify(k))
         menu.exec(self.table.viewport().mapToGlobal(pos))
@@ -428,18 +461,22 @@ class Desk(QWidget):
         has_code = bool(res.get("qr_codes"))
         self.qrbtn.setEnabled(not im.isNull())
         self.show.setVisible(not res.get("qr_only"))
-        self.qrbtn.setText("二维码" if has_code else "扫码")
+        self.qrbtn.setText(L("二维码") if has_code else L("扫码"))
         self.qrbtn.setProperty("role", "soft" if has_code else "flat")
         self.qrbtn.setIcon(icon("qr", BLUE if has_code else "#45526c"))
         self.qrbtn.style().unpolish(self.qrbtn)
         self.qrbtn.style().polish(self.qrbtn)
-        self.tabs[0].setText("二维码" if res.get("qr_only") else "文字")
+        self.tabs[0].setText(L("二维码") if res.get("qr_only") else L("文字"))
         if res.get("qr_only"):
             old_tab = 0
         self.editor.setReadOnly("text" not in res)
         self.editor.setPlaceholderText(
             it.error
-            or ("没有识别到文字，可以旋转图片或扩大选区后再试。" if "text" in res else it.status + "…")
+            or (
+                L("没有识别到文字，可以旋转图片或扩大选区后再试。")
+                if "text" in res
+                else L(it.status) + "…"
+            )
         )
         self.editor.setPlainText(res.get("text", ""))
         self.ai.setPlainText(res.get("ai", ""))

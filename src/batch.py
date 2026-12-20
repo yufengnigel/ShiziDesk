@@ -1,5 +1,7 @@
 """Run one OCR page per Windows process so large documents release memory promptly."""
 
+from languages import L
+
 from contextlib import contextmanager
 import ctypes
 import json
@@ -36,7 +38,7 @@ def memory_ready():
     state = MemoryStatus()
     state.length = ctypes.sizeof(state)
     if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(state)):
-        raise OSError("无法读取系统内存状态")
+        raise OSError(L("无法读取系统内存状态"))
     return state.available >= 8 * GIB and state.commit_free * 5 > state.commit_limit
 
 
@@ -76,11 +78,11 @@ def _run(args, stop):
         try:
             while process.poll() is None:
                 if stop.wait(0.25):
-                    raise InterruptedError("任务已取消")
+                    raise InterruptedError(L("任务已取消"))
                 if process.poll() is not None:
                     break
                 if time.monotonic() >= limit:
-                    raise TimeoutError("识别超时，请缩小图片或拆分页后重试")
+                    raise TimeoutError(L("识别超时，请缩小图片或拆分页后重试"))
                 try:
                     worker = psutil.Process(process.pid)
                     used = sum(
@@ -89,7 +91,7 @@ def _run(args, stop):
                 except psutil.NoSuchProcess:
                     continue
                 if used > 4 * GIB or not memory_ready():
-                    raise MemoryError("可用内存不足，当前页已停止")
+                    raise MemoryError(L("可用内存不足，当前页已停止"))
             return process.returncode
         finally:
             if process.poll() is None:
@@ -109,13 +111,15 @@ def _run(args, stop):
                     psutil.wait_procs(children, timeout=3)
 
 
-def recognize_page(source, page, profile, stop):
+def recognize_page(source, page, profile, stop, language="zh"):
     python = Path(sys.executable).with_name("python.exe")
     script = Path(__file__).resolve().with_name("core.py")
     args = [
         python,
         "-B",
         script,
+        "--lang",
+        language,
         "--profile",
         profile,
         "--page",
@@ -126,8 +130,8 @@ def recognize_page(source, page, profile, stop):
     with tempfile.TemporaryDirectory(prefix="shizidesk-") as scratch:
         for attempt in range(2):
             if stop.is_set():
-                raise InterruptedError("任务已取消")
+                raise InterruptedError(L("任务已取消"))
             destination = Path(scratch) / f"result-{attempt}.json"
             if _run([*args, destination], stop) == 0 and destination.is_file():
                 return json.loads(destination.read_text(encoding="utf-8"))
-    raise ValueError("无法识别此页，请检查文件格式、尺寸和依赖安装情况")
+    raise ValueError(L("无法识别此页，请检查文件格式、尺寸和依赖安装情况"))

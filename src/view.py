@@ -1,3 +1,4 @@
+from languages import L
 from PySide6.QtCore import QPoint, QPointF, QRectF, Signal
 from PySide6.QtGui import QColor, QCursor, QImage, QKeySequence, QPainter, QPen, Qt
 from PySide6.QtWidgets import QApplication, QLabel, QMenu, QSizeGrip, QSizePolicy, QSlider, QWidget
@@ -150,7 +151,7 @@ class Canvas(QWidget):
             self.drag = None
             self.setCursor(Qt.OpenHandCursor)
         if self.selected():
-            self.notice.emit("已选中图片文字，按 Ctrl+C 复制")
+            self.notice.emit(L("已选中图片文字，按 Ctrl+C 复制"))
 
     def mouseDoubleClickEvent(self, e):
         i = self.hit(self.at(e.position()))
@@ -181,10 +182,10 @@ class Canvas(QWidget):
     def copy(self):
         if self.selected():
             QApplication.clipboard().setText(self.selected())
-            self.notice.emit("已复制选中的文字")
+            self.notice.emit(L("已复制选中的文字"))
         else:
             QApplication.clipboard().setImage(self.im)
-            self.notice.emit("已复制原图")
+            self.notice.emit(L("已复制原图"))
 
     def keyPressEvent(self, e):
         if e.matches(QKeySequence.Copy):
@@ -202,11 +203,11 @@ class Canvas(QWidget):
     def menu(self, pos):
         m = QMenu(self)
         if self.selected():
-            m.addAction("复制所选文字", self.copy)
-        m.addAction("复制图片", lambda: QApplication.clipboard().setImage(self.im))
-        m.addAction("适应窗口", self.fit)
+            m.addAction(L("复制所选文字"), self.copy)
+        m.addAction(L("复制图片"), lambda: QApplication.clipboard().setImage(self.im))
+        m.addAction(L("适应窗口"), self.fit)
         if self.pin:
-            m.addAction("关闭贴图", self.window().close)
+            m.addAction(L("关闭贴图"), self.window().close)
         m.exec(self.mapToGlobal(pos))
 
     def paintEvent(self, e):
@@ -251,7 +252,7 @@ class Pin(QWidget):
     def __init__(self, im, boxes):
         super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
         self.setAttribute(Qt.WA_DeleteOnClose)
-        self.setWindowTitle("拾字 · 贴图")
+        self.setWindowTitle(L("拾字 · 贴图"))
         self.setStyleSheet("Pin{background:white;border:1px solid #b2b5ee;}")
         self.view = Canvas()
         self.view.pin = True
@@ -260,7 +261,7 @@ class Pin(QWidget):
         self.view.load(im, boxes)
         col = vertical(self, 0, 1)
         bar = horizontal(None, 2, (8, 0, 3, 0))
-        self.tip = Grip("拾字   ·   拖动此处移动")
+        self.tip = Grip(L("拾字   ·   拖动此处移动"))
         self.tip.setFont(font(11))
         self.tip.setCursor(Qt.SizeAllCursor)
         self.tip.setStyleSheet("color:#5d6780")
@@ -271,21 +272,21 @@ class Pin(QWidget):
         self.fade.setRange(25, 100)
         self.fade.setValue(100)
         self.fade.setFixedWidth(60)
-        self.fade.setToolTip("透明度")
+        self.fade.setToolTip(L("透明度"))
         self.fade.valueChanged.connect(lambda v: self.setWindowOpacity(v / 100))
         add(
             bar,
             self.fade,
-            btn("", "fit", self.view.fit, tip="恢复缩放", h=30),
-            btn("", "copy", self.view.copy, tip="复制选中文字或原图", h=30),
-            btn("", "close", self.close, tip="关闭贴图", h=30),
+            btn("", "fit", self.view.fit, tip=L("恢复缩放"), h=30),
+            btn("", "copy", self.view.copy, tip=L("复制选中文字或原图"), h=30),
+            btn("", "close", self.close, tip=L("关闭贴图"), h=30),
         )
         col.addLayout(bar)
         col.addWidget(self.view, 1)
         self.grip = QSizeGrip(self)
         self.setMinimumSize(230, 105)
         self.view.notice.connect(
-            lambda t: self.tip.setText("已复制" if "已复制" in t else "Ctrl+C 复制选区")
+            lambda t: self.tip.setText(L("已复制") if L("已复制") in t else L("Ctrl+C 复制选区"))
         )
         screen = QApplication.screenAt(QCursor.pos()) or QApplication.primaryScreen()
         area = screen.availableGeometry()

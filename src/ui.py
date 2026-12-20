@@ -81,7 +81,29 @@ def logo(size=36):
 
 
 def font(sz=14, bold=False):
-    f = QFont("Microsoft YaHei UI")
+    from languages import language
+
+    family = {
+        "ja": "Yu Gothic UI",
+        "ko": "Malgun Gothic",
+        "zh": "Microsoft YaHei UI",
+        "zh-Hant": "Microsoft JhengHei UI",
+    }.get(language(), "Segoe UI")
+    f = QFont()
+    f.setFamilies(
+        list(
+            dict.fromkeys(
+                (
+                    family,
+                    "Segoe UI",
+                    "Microsoft YaHei UI",
+                    "Yu Gothic",
+                    "Malgun Gothic",
+                    "Segoe UI Symbol",
+                )
+            )
+        )
+    )
     f.setPixelSize(sz)
     f.setWeight(QFont.DemiBold if bold else QFont.Normal)
     return f
@@ -213,12 +235,26 @@ QCheckBox{color:#35445b;spacing:7px;}
 
 
 def init_style(app):
-    if app.platformName() == "offscreen":
+    if app.platformName() == "offscreen" and not app.property("testFontsReady"):
         import os
 
-        for file in ("msyh.ttc", "msyhbd.ttc"):
+        app.setProperty("testFontsReady", True)
+        for file in (
+            "msyh.ttc",
+            "msyhbd.ttc",
+            "msjh.ttc",
+            "msjhbd.ttc",
+            "malgun.ttf",
+            "malgunbd.ttf",
+            "YuGothM.ttc",
+            "YuGothB.ttc",
+            "segoeui.ttf",
+            "segoeuib.ttf",
+            "seguisym.ttf",
+        ):
             QFontDatabase.addApplicationFont(os.path.join(os.environ["windir"], "Fonts", file))
-    app.setStyle("Fusion")
+    if app.style().objectName().lower() != "fusion":
+        app.setStyle("Fusion")
     app.setFont(font())
     pal = app.palette()
     for k, v in [

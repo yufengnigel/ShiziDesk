@@ -1,3 +1,4 @@
+from languages import L, operation_label, default_label
 from PIL import Image
 from PySide6.QtCore import QMimeData, QPoint, QRect, QSize, QThread, QUrl, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QImage, QPainter, QPen, QPixmap, Qt
@@ -60,7 +61,7 @@ class Worker(QThread):
             value = self.fn(self.stop)
             self.ready.emit((True, value))
         except Exception as e:
-            self.ready.emit((False, str(e)[:220] or "无法处理，请检查配置。"))
+            self.ready.emit((False, str(e)[:220] or L("无法处理，请检查配置。")))
 
 
 def hint(s):
@@ -94,7 +95,7 @@ def card_text(s=""):
 
 
 def error(w, ex):
-    QMessageBox.warning(w, "拾字 OCR", str(ex)[:215])
+    QMessageBox.warning(w, L("拾字 OCR"), str(ex)[:215])
 
 
 class FieldDialog(Extract):
@@ -104,20 +105,23 @@ class FieldDialog(Extract):
         self.setMinimumWidth(710)
         r = horizontal()
         self.scene = QComboBox()
-        self.scene.addItems(["选择提取模板"] + list(SCENES) + list(w.library.data["scenes"]))
+        self.scene.addItem(L("选择提取模板"))
+        for key in SCENES:
+            self.scene.addItem(L(key), key)
+        self.scene.addItems(list(w.library.data["scenes"]))
         self.scene.currentTextChanged.connect(self.apply)
         add(
             r,
             self.scene,
-            act("另存为模板", self.store, "soft", "save"),
+            act(L("另存为模板"), self.store, "soft", "save"),
             0,
-            txt("支持同义字段与电话、邮箱、证号格式匹配", 12, GRAY),
+            txt(L("支持同义字段与电话、邮箱、证号格式匹配"), 12, GRAY),
         )
         self.layout().insertLayout(2, r)
 
     def apply(self, key):
-        if key in SCENES:
-            self.keys.setText(SCENES[key])
+        if self.scene.currentData() in SCENES:
+            self.keys.setText(L(SCENES[self.scene.currentData()]))
         elif key in self.w.library.data["scenes"]:
             self.keys.setText(self.w.library.data["scenes"][key])
         else:
@@ -133,7 +137,7 @@ class FieldDialog(Extract):
             return
         self.grid.setColumnCount(1 + len(self.names))
         self.grid.setRowCount(len(self.items))
-        self.grid.setHorizontalHeaderLabels(["来源"] + self.names)
+        self.grid.setHorizontalHeaderLabels([L("来源")] + self.names)
         for i, it in enumerate(self.items):
             cells = extract(it.result["text"], self.names)
             for j, v in enumerate([it.label] + list(cells.values())):
@@ -144,16 +148,22 @@ class FieldDialog(Extract):
         self.output.setEnabled(bool(self.names))
 
     def store(self):
-        name, ok = QInputDialog.getText(self, "保存提取模板", "模板名称")
+        name, ok = QInputDialog.getText(self, L("保存提取模板"), L("模板名称"))
         if not ok:
             return
         name = name.strip()
-        if not name or not self.keys.text().strip() or name in SCENES or len(name) > 35:
-            return error(self, "需要非空字段，模板名称须为 1 至 35 字且不能与内置模板重名。")
+        if (
+            not name
+            or not self.keys.text().strip()
+            or name in SCENES
+            or name in [L(k) for k in SCENES]
+            or len(name) > 35
+        ):
+            return error(self, L("需要非空字段，模板名称须为 1 至 35 字且不能与内置模板重名。"))
         d = self.w.library
         if (
             name in d.data["scenes"]
-            and QMessageBox.question(self, "更新模板", "覆盖同名模板？") != QMessageBox.Yes
+            and QMessageBox.question(self, L("更新模板"), L("覆盖同名模板？")) != QMessageBox.Yes
         ):
             return
         d.data["scenes"][name] = self.keys.text()
@@ -171,20 +181,20 @@ def verify_models(stop):
     count = 0
     for key, expected in hashes.items():
         if stop.is_set():
-            return "已停止校验"
+            return L("已停止校验")
         if key in sources:
             src = sources[key]
             if not src.is_file():
-                return "请重新安装 rapidocr-onnxruntime，缺少 " + key
+                return L("请重新安装 rapidocr-onnxruntime，缺少 ") + key
         else:
             src = ai.MODELS / key
             if not src.is_file():
                 continue
         with src.open("rb") as handle:
             if hashlib.file_digest(handle, "sha256").hexdigest() != expected:
-                return "与参考版本不同 · " + key
+                return L("与参考版本不同 · ") + key
         count += 1
-    return f"{count} 个文件符合参考版本。未校验视觉模型和自备运行库。"
+    return L("{0} 个文件符合参考版本。未校验视觉模型和自备运行库。", count)
 
 
 class EnginePanel(QDialog):
@@ -192,12 +202,15 @@ class EnginePanel(QDialog):
         super().__init__(w)
         self.w = w
         col = entry(
-            self, "本地模型", "文字识别、翻译和修复都在本机 CPU 上执行。不同模型按需加载。", (690, 536)
+            self,
+            L("本地模型"),
+            L("文字识别、翻译和修复都在本机 CPU 上执行。不同模型按需加载。"),
+            (690, 536),
         )
         self.mode = QComboBox()
-        self.mode.addItems(list(ai.OCR_PROFILES.values()))
+        self.mode.addItems([ai.profile_label(k) for k in ai.OCR_PROFILES])
         self.mode.setCurrentIndex(list(ai.OCR_PROFILES).index(core.PROFILE))
-        add(col, add(horizontal(), txt("识别模式", 14, INK, True), 0, self.mode))
+        add(col, add(horizontal(), txt(L("识别模式"), 14, INK, True), 0, self.mode))
         self.rows = []
         for i in range(5):
             box = panel("white", LINE, 9)
@@ -207,31 +220,33 @@ class EnginePanel(QDialog):
             self.rows.append((a, b, c))
             col.addWidget(box)
         self.folder = QLineEdit(w.vl_folder)
-        self.folder.setPlaceholderText("默认读取 models/vision 下的 PaddleOCR-VL 1.5")
+        self.folder.setPlaceholderText(L("默认读取 models/vision 下的 PaddleOCR-VL 1.5"))
         self.folder.textChanged.connect(self.refresh)
         row = horizontal()
         row.addWidget(self.folder, 1)
-        add(row, act("选择 GGUF 目录", self.browse), act("恢复默认", self.folder.clear))
+        add(row, act(L("选择 GGUF 目录"), self.browse), act(L("恢复默认"), self.folder.clear))
         add(
             col,
             row,
             hint(
-                "精读模式适合小字号和较浅的文字。更换视觉模型目录时，需同时包含原版模型和对应的 mmproj 文件。"
+                L(
+                    "精读模式适合小字号和较浅的文字。更换视觉模型目录时，需同时包含原版模型和对应的 mmproj 文件。"
+                )
             ),
         )
         self.msg = hint("")
         col.addWidget(self.msg)
-        self.checkbtn = act("校验 OCR、翻译和修复模型", self.verify, "soft")
+        self.checkbtn = act(L("校验 OCR、翻译和修复模型"), self.verify, "soft")
         self.work = None
         add(
             col,
             add(
                 horizontal(),
-                act("释放空闲模型", self.release),
+                act(L("释放空闲模型"), self.release),
                 self.checkbtn,
                 0,
-                act("取消", self.reject),
-                act("应用设置", self.apply, "primary"),
+                act(L("取消"), self.reject),
+                act(L("应用设置"), self.apply, "primary"),
             ),
         )
         self.refresh()
@@ -239,18 +254,18 @@ class EnginePanel(QDialog):
     def refresh(self):
         path = self.folder.text().strip()
         if path.startswith(("\\\\", "//")):
-            self.msg.setText("请使用本机模型目录。")
+            self.msg.setText(L("请使用本机模型目录。"))
             return
         self.msg.setText("")
         for parts, (name, usage, exists, size) in zip(self.rows, ai.model_info(path)):
             parts[0].setText(name)
             parts[1].setText(usage)
-            parts[2].setText(("可用   " + str(size) + " MB") if exists else "没有找到文件")
+            parts[2].setText((L("可用   ") + str(size) + " MB") if exists else L("没有找到文件"))
 
     def verify(self):
         if self.work:
             return
-        self.msg.setText("正在校验已安装的模型文件…")
+        self.msg.setText(L("正在校验已安装的模型文件…"))
         self.checkbtn.setEnabled(False)
         self.work = Worker(verify_models)
         self.work.ready.connect(lambda pair: self.msg.setText(pair[1]))
@@ -265,37 +280,37 @@ class EnginePanel(QDialog):
     def done(self, result):
         if self.work:
             self.work.stop.set()
-            self.msg.setText("正在结束校验，请稍候。")
+            self.msg.setText(L("正在结束校验，请稍候。"))
             return
         super().done(result)
 
     def browse(self):
         val = QFileDialog.getExistingDirectory(
-            self, "选择模型目录", self.folder.text() or str(ai.VISION)
+            self, L("选择模型目录"), self.folder.text() or str(ai.VISION)
         )
         if val:
             self.folder.setText(val)
 
     def release(self):
         if self.w.job or self.w.extra or self.w.local:
-            return self.msg.setText("请先等任务完成并关闭本机 API。")
+            return self.msg.setText(L("请先等任务完成并关闭本机 API。"))
         ai.unload()
-        self.msg.setText("已释放识别、翻译和擦除模型，下次使用时自动加载。")
+        self.msg.setText(L("已释放识别、翻译和擦除模型，下次使用时自动加载。"))
 
     def apply(self):
         path = self.folder.text().strip()
         if path.startswith(("\\\\", "//")) or (path and not Path(path).is_absolute()):
-            return self.msg.setText("请选择本机绝对路径。")
+            return self.msg.setText(L("请选择本机绝对路径。"))
         if path and not all(f.is_file() for f in ai.vision_paths(path)):
-            return self.msg.setText("找不到匹配的模型与投影文件。")
+            return self.msg.setText(L("找不到匹配的模型与投影文件。"))
         if self.work:
-            return self.msg.setText("请等待校验完成。")
+            return self.msg.setText(L("请等待校验完成。"))
         self.w.vl_folder = path
         core.set_profile(list(ai.OCR_PROFILES)[self.mode.currentIndex()])
         if not self.w.test:
             settings().setValue("profile", core.PROFILE)
             settings().setValue("vl_folder", path)
-        self.w.footer.setText(ai.OCR_PROFILES[core.PROFILE] + "  ·  CPU")
+        self.w.language_status()
         self.accept()
 
 
@@ -305,29 +320,29 @@ class ApiPanel(QDialog):
         self.w = w
         col = entry(
             self,
-            "本机 API",
-            "只监听 127.0.0.1，需要本次生成的令牌。服务关闭或退出拾字后令牌失效。",
+            L("本机 API"),
+            L("只监听 127.0.0.1，需要本次生成的令牌。服务关闭或退出拾字后令牌失效。"),
             (620, 480),
         )
         self.port = QSpinBox()
         self.port.setRange(0, 65535)
         self.port.setValue(0)
-        self.port.setSpecialValueText("自动")
+        self.port.setSpecialValueText(L("自动"))
         self.port.setMinimumWidth(115)
-        self.toggle = act("启动服务", self.switch, "primary")
+        self.toggle = act(L("启动服务"), self.switch, "primary")
         self.status = txt("", 14, INK, True)
-        add(col, add(horizontal(), self.status, 0, hint("端口"), self.port, self.toggle))
+        add(col, add(horizontal(), self.status, 0, hint(L("端口")), self.port, self.toggle))
         self.token = QLineEdit()
         self.token.setReadOnly(True)
         self.token.setEchoMode(QLineEdit.Password)
-        self.token.setPlaceholderText("启动后生成本次令牌")
-        self.copy = act("复制令牌", self.copy_key, "soft", "copy")
+        self.token.setPlaceholderText(L("启动后生成本次令牌"))
+        self.copy = act(L("复制令牌"), self.copy_key, "soft", "copy")
         add(col, add(horizontal(), self.token, self.copy))
         self.desc = card_text()
         self.desc.setReadOnly(True)
         col.addWidget(self.desc, 1)
-        self.msg = hint("请求只接受内存中的图片或文字，不提供远程网址和本机文件路径读取。")
-        add(col, self.msg, add(horizontal(), 0, act("完成", self.accept)))
+        self.msg = hint(L("请求只接受内存中的图片或文字，不提供远程网址和本机文件路径读取。"))
+        add(col, self.msg, add(horizontal(), 0, act(L("完成"), self.accept)))
         self.refresh()
 
     def copy_key(self):
@@ -335,7 +350,7 @@ class ApiPanel(QDialog):
             self.w.suppress_history = True
             QApplication.clipboard().setText(self.w.local.secret)
             self.w.suppress_history = False
-            self.msg.setText("令牌已复制，请勿发送给他人。")
+            self.msg.setText(L("令牌已复制，请勿发送给他人。"))
 
     def refresh(self):
         service = self.w.local
@@ -344,12 +359,16 @@ class ApiPanel(QDialog):
             self.port.setValue(service.port)
         self.token.setText(service.secret if service else "")
         self.copy.setEnabled(bool(service))
-        self.toggle.setText("停止服务" if service else "启动服务")
-        self.status.setText("本机服务运行中" if service else "服务未启动")
-        endpoint = "http://127.0.0.1:" + str(service.port if service else "端口")
+        self.toggle.setText(L("停止服务") if service else L("启动服务"))
+        self.status.setText(L("本机服务运行中") if service else L("服务未启动"))
+        endpoint = "http://127.0.0.1:" + str(service.port if service else L("端口"))
         self.desc.setPlainText(
             endpoint
-            + '\n\nAuthorization: Bearer <本次令牌>\nContent-Type: application/json\n\nGET  /v1/health    查询状态\n\nPOST  /v1/ocr    识别 PNG / JPEG / WebP / BMP\n{"image":"图片的 Base64","fields":"日期，合计"}\n\nPOST  /v1/extract    从文字提取指定字段\n{"text":"报价编号：SZ-21","fields":"报价编号"}\n\n请求体上限 16 MB，图片上限 1600 万像素。'
+            + "\n\nAuthorization: Bearer <token>\nContent-Type: application/json\n\nGET  /v1/health\n\nPOST  /v1/ocr\n"
+            + json.dumps({"image": "<Base64 PNG/JPEG/WebP/BMP>", "language": "en"})
+            + "\n\nPOST  /v1/extract\n"
+            + json.dumps({"text": "ID: SZ-21", "fields": "ID"})
+            + "\n\n16 MB · 16 MP"
         )
 
     def switch(self):
@@ -359,10 +378,10 @@ class ApiPanel(QDialog):
                 self.w.local = None
             else:
                 self.w.local = LocalAPI(self.port.value())
-            self.w.api_btn.setText("API 运行中" if self.w.local else "本机 API")
+            self.w.api_btn.setText(L("API 运行中") if self.w.local else L("本机 API"))
             self.refresh()
         except OSError:
-            error(self, "端口无法使用，请更换端口或选择自动。")
+            error(self, L("端口无法使用，请更换端口或选择自动。"))
 
 
 class Workflow(QDialog):
@@ -372,18 +391,19 @@ class Workflow(QDialog):
         self.lib = w.library
         col = entry(
             self,
-            "工作流与插件",
-            "把常用操作排成顺序。可以处理当前页，也能在以后每次识别完成时自动执行。",
+            L("工作流与插件"),
+            L("把常用操作排成顺序。可以处理当前页，也能在以后每次识别完成时自动执行。"),
             (796, 580),
         )
         self.choice = QComboBox()
-        self.choice.addItems(list(self.lib.data["flows"]))
-        self.choice.currentTextChanged.connect(self.load)
-        self.auto = QCheckBox("识别后自动执行")
+        for k in self.lib.data["flows"]:
+            self.choice.addItem(default_label(k), k)
+        self.choice.currentIndexChanged.connect(lambda i: self.load(self.choice.currentData() or ""))
+        self.auto = QCheckBox(L("识别后自动执行"))
         self.name = QLineEdit()
-        self.name.setPlaceholderText("新流程名称")
+        self.name.setPlaceholderText(L("新流程名称"))
         head = horizontal()
-        add(head, txt("已存流程", 13, GRAY), self.choice, self.name, self.auto)
+        add(head, txt(L("已存流程"), 13, GRAY), self.choice, self.name, self.auto)
         col.addLayout(head)
         middle = horizontal(None, 10)
         self.steps = QListWidget()
@@ -396,26 +416,26 @@ class Workflow(QDialog):
         self.fill()
         self.source.setMinimumWidth(175)
         left = vertical(None, 8)
-        add(left, add(horizontal(), self.source, act("添加", self.plus, "soft")))
+        add(left, add(horizontal(), self.source, act(L("添加"), self.plus, "soft")))
         left.addWidget(self.steps, 1)
         add(
             left,
             add(
                 horizontal(),
-                act("移除", self.remove),
-                act("清空", self.steps.clear),
+                act(L("移除"), self.remove),
+                act(L("清空"), self.steps.clear),
                 0,
-                act("管理插件", self.plugins),
+                act(L("管理插件"), self.plugins),
             ),
         )
         right = vertical()
         self.preview = card_text()
         self.preview.setReadOnly(True)
-        self.preview.setPlaceholderText("打开一张已识别的图片，点击“运行预览”检查处理后的文字。")
-        add(right, txt("结果预览", 14, INK, True))
+        self.preview.setPlaceholderText(L("打开一张已识别的图片，点击“运行预览”检查处理后的文字。"))
+        add(right, txt(L("结果预览"), 14, INK, True))
         right.addWidget(self.preview, 1)
-        self.run = act("运行预览", self.try_steps, "soft", "right")
-        self.apply_result = act("存入处理结果", self.apply, "line")
+        self.run = act(L("运行预览"), self.try_steps, "soft", "right")
+        self.apply_result = act(L("存入处理结果"), self.apply, "line")
         self.apply_result.setEnabled(False)
         add(right, add(horizontal(), self.run, self.apply_result))
         middle.addLayout(left, 4)
@@ -427,23 +447,25 @@ class Workflow(QDialog):
             self.msg,
             add(
                 horizontal(),
-                act("删除流程", self.delete),
+                act(L("删除流程"), self.delete),
                 0,
-                act("关闭", self.reject),
-                act("保存流程", self.save, "primary", "save"),
+                act(L("关闭窗口"), self.reject),
+                act(L("保存流程"), self.save, "primary", "save"),
             ),
         )
         self.task = None
-        self.load(self.choice.currentText())
+        self.load(self.choice.currentData() or "")
 
     def fill(self):
         self.source.clear()
-        self.source.addItems(self.lib.operations())
+        for key in self.lib.operations():
+            self.source.addItem(operation_label(key), key)
 
     def load(self, key):
-        self.name.setText(key)
+        self.name.setText(default_label(key))
         self.steps.clear()
-        self.steps.addItems(self.lib.data["flows"].get(key, []))
+        for step in self.lib.data["flows"].get(key, []):
+            self.add_step(step)
         self.auto.setChecked(bool(key) and key == self.lib.data["auto"])
         self.preview.clear()
         self.apply_result.setEnabled(False)
@@ -451,14 +473,18 @@ class Workflow(QDialog):
 
     def status(self):
         self.msg.setText(
-            "自动执行  ·  "
-            + (self.lib.data["auto"] or "关闭")
-            + "     可拖动列表重排步骤。结果保存在“处理”页，原文字保持不变。"
+            L("自动执行  ·  ")
+            + (default_label(self.lib.data["auto"]) or L("关闭"))
+            + L("     可拖动列表重排步骤。结果保存在“处理”页，原文字保持不变。")
         )
 
     def plus(self):
         if self.steps.count() < 16:
-            self.steps.addItem(self.source.currentText())
+            self.add_step(self.source.currentData())
+
+    def add_step(self, key):
+        self.steps.addItem(operation_label(key))
+        self.steps.item(self.steps.count() - 1).setData(Qt.UserRole, key)
 
     def remove(self):
         if self.steps.currentRow() >= 0:
@@ -469,28 +495,34 @@ class Workflow(QDialog):
         self.fill()
 
     def operations(self):
-        return [self.steps.item(i).text() for i in range(self.steps.count())]
+        return [self.steps.item(i).data(Qt.UserRole) for i in range(self.steps.count())]
 
     def save(self):
         name = self.name.text().strip()
+        if self.choice.currentData() and name == default_label(self.choice.currentData()):
+            name = self.choice.currentData()
         ops = self.operations()
         if not name or len(name) > 36 or not ops or any(k not in self.lib.operations() for k in ops):
-            return error(self, "请填写有效名称并添加有效步骤。")
+            return error(self, L("请填写有效名称并添加有效步骤。"))
         self.lib.data["flows"][name] = ops
         if self.auto.isChecked():
             self.lib.data["auto"] = name
         elif self.lib.data["auto"] == name:
             self.lib.data["auto"] = ""
         self.lib.save()
-        if self.choice.findText(name) < 0:
-            self.choice.addItem(name)
-        self.choice.setCurrentText(name)
+        if self.choice.findData(name) < 0:
+            self.choice.addItem(default_label(name), name)
+        self.choice.setCurrentIndex(self.choice.findData(name))
         self.status()
-        self.msg.setText("已保存  ·  " + self.msg.text())
+        self.msg.setText(L("已保存  ·  ") + self.msg.text())
 
     def delete(self):
-        key = self.choice.currentText()
-        if key and QMessageBox.question(self, "删除流程", "确认删除“" + key + "”？") == QMessageBox.Yes:
+        key = self.choice.currentData()
+        if (
+            key
+            and QMessageBox.question(self, L("删除流程"), L("确认删除“{0}”？", default_label(key)))
+            == QMessageBox.Yes
+        ):
             self.lib.data["flows"].pop(key, None)
             if self.lib.data["auto"] == key:
                 self.lib.data["auto"] = ""
@@ -500,7 +532,7 @@ class Workflow(QDialog):
     def try_steps(self):
         it = self.w.desk.item
         if not it or not it.result.get("text") or self.w.pages.currentIndex() != 1:
-            return error(self, "请先选择已完成的识别结果。")
+            return error(self, L("请先选择已完成的识别结果。"))
         ops = self.operations()
         self.run.setEnabled(False)
         self.apply_result.setEnabled(False)
@@ -526,7 +558,7 @@ class Workflow(QDialog):
 
     def done(self, n):
         if self.task:
-            self.msg.setText("正在处理，请稍候。")
+            self.msg.setText(L("正在处理，请稍候。"))
             return
         super().done(n)
 
@@ -537,60 +569,61 @@ class Plugins(QDialog):
         self.lib = w.library
         col = entry(
             self,
-            "文字插件",
-            "QuickJS 只提供文字和表格数据，不开放文件、网络和系统调用。每次运行有时间与内存限制。",
+            L("文字插件"),
+            L("QuickJS 只提供文字和表格数据，不开放文件、网络和系统调用。每次运行有时间与内存限制。"),
             (682, 536),
         )
         self.choice = QComboBox()
-        self.choice.addItems(list(self.lib.data["plugins"]))
-        self.choice.currentTextChanged.connect(self.load)
+        for k in self.lib.data["plugins"]:
+            self.choice.addItem(default_label(k), k)
+        self.choice.currentIndexChanged.connect(lambda i: self.load(self.choice.currentData() or ""))
         self.name = QLineEdit()
-        self.name.setPlaceholderText("插件名")
+        self.name.setPlaceholderText(L("插件名"))
         add(
             col,
             add(
                 horizontal(),
                 self.choice,
                 self.name,
-                act("导入 JS", self.loadfile),
-                act("导出 JS", self.savefile),
+                act(L("导入 JS"), self.loadfile),
+                act(L("导出 JS"), self.savefile),
             ),
         )
         self.editor = card_text()
         self.editor.setFont(QFont("Consolas", 11))
         col.addWidget(self.editor, 1)
-        self.info = hint("函数 transform(text, table) 需返回文本。保存后在流程里添加对应插件。")
+        self.info = hint(L("函数 transform(text, table) 需返回文本。保存后在流程里添加对应插件。"))
         add(
             col,
             self.info,
             add(
                 horizontal(),
-                act("删除", self.delete),
-                act("新建", lambda: self.load("")),
+                act(L("删除"), self.delete),
+                act(L("新建"), lambda: self.load("")),
                 0,
-                act("关闭", self.reject),
-                act("测试并保存", self.install, "primary"),
+                act(L("关闭窗口"), self.reject),
+                act(L("测试并保存"), self.install, "primary"),
             ),
         )
-        self.load(self.choice.currentText())
+        self.load(self.choice.currentData() or "")
 
     def load(self, name):
-        self.name.setText(name)
+        self.name.setText(default_label(name))
         self.editor.setPlainText(self.lib.data["plugins"].get(name, DEFAULT_JS))
 
     def loadfile(self):
-        f = QFileDialog.getOpenFileName(self, "导入纯文本插件", "", "JavaScript (*.js)")[0]
+        f = QFileDialog.getOpenFileName(self, L("导入纯文本插件"), "", "JavaScript (*.js)")[0]
         if f:
             try:
                 if Path(f).stat().st_size > 100000:
-                    raise ValueError("文件超过 100 KB")
+                    raise ValueError(L("文件超过 100 KB"))
                 self.name.setText(Path(f).stem)
                 self.editor.setPlainText(Path(f).read_text(encoding="utf-8-sig"))
             except Exception as e:
                 error(self, e)
 
     def savefile(self):
-        f = QFileDialog.getSaveFileName(self, "导出插件", "transform.js", "JavaScript (*.js)")[0]
+        f = QFileDialog.getSaveFileName(self, L("导出插件"), "transform.js", "JavaScript (*.js)")[0]
         if f:
             try:
                 Path(f).write_text(self.editor.toPlainText(), encoding="utf8")
@@ -599,20 +632,25 @@ class Plugins(QDialog):
 
     def install(self):
         name = self.name.text().strip()
+        if self.choice.currentData() and name == default_label(self.choice.currentData()):
+            name = self.choice.currentData()
         try:
             self.lib.plugin(name, self.editor.toPlainText())
-            if self.choice.findText(name) < 0:
-                self.choice.addItem(name)
-            self.choice.setCurrentText(name)
-            self.info.setText("已完成样例测试，插件已保存。")
+            if self.choice.findData(name) < 0:
+                self.choice.addItem(default_label(name), name)
+            self.choice.setCurrentIndex(self.choice.findData(name))
+            self.info.setText(L("已完成样例测试，插件已保存。"))
         except Exception as e:
             error(self, e)
 
     def delete(self):
-        key = self.choice.currentText()
-        if any("插件 · " + key in ops for ops in self.lib.data["flows"].values()):
-            return error(self, "已有流程使用此插件，请先移除对应步骤。")
-        if key and QMessageBox.question(self, "移除插件", "是否从拾字移除此插件？") == QMessageBox.Yes:
+        key = self.choice.currentData()
+        if key and any("插件 · " + key in ops for ops in self.lib.data["flows"].values()):
+            return error(self, L("已有流程使用此插件，请先移除对应步骤。"))
+        if (
+            key
+            and QMessageBox.question(self, L("移除插件"), L("是否从拾字移除此插件？")) == QMessageBox.Yes
+        ):
             self.lib.data["plugins"].pop(key, None)
             self.lib.save()
             self.choice.removeItem(self.choice.currentIndex())
@@ -624,17 +662,19 @@ class History(QDialog):
         self.w = w
         col = entry(
             self,
-            "剪贴板历史",
-            "默认关闭。仅在开启后收集新复制的文字、图片和本地文件列表。内容只保存在内存，关闭记录或退出即清空。",
+            L("剪贴板历史"),
+            L(
+                "默认关闭。仅在开启后收集新复制的文字、图片和本地文件列表。内容只保存在内存，关闭记录或退出即清空。"
+            ),
             (695, 476),
         )
-        self.enable = QCheckBox("本次运行记录剪贴板")
+        self.enable = QCheckBox(L("本次运行记录剪贴板"))
         self.enable.setChecked(w.track_clip)
         self.enable.toggled.connect(self.toggle)
         self.find = QLineEdit()
-        self.find.setPlaceholderText("搜索文字或文件名")
+        self.find.setPlaceholderText(L("搜索文字或文件名"))
         self.find.textChanged.connect(self.refresh)
-        add(col, add(horizontal(), self.enable, self.find, act("清空记录", self.clear)))
+        add(col, add(horizontal(), self.enable, self.find, act(L("清空记录"), self.clear)))
         self.list = QListWidget()
         self.list.setIconSize(QSize(56, 38))
         self.list.setStyleSheet(
@@ -648,11 +688,11 @@ class History(QDialog):
             self.msg,
             add(
                 horizontal(),
-                act("置顶贴图", lambda: self.take("pin")),
-                act("导入识别", lambda: self.take("ocr")),
+                act(L("置顶贴图"), lambda: self.take("pin")),
+                act(L("导入识别"), lambda: self.take("ocr")),
                 0,
-                act("完成", self.accept),
-                act("复制选中项", lambda: self.take("copy"), "primary"),
+                act(L("完成"), self.accept),
+                act(L("复制选中项"), lambda: self.take("copy"), "primary"),
             ),
         )
         self.refresh()
@@ -670,7 +710,7 @@ class History(QDialog):
     def refresh(self, *_):
         self.list.clear()
         for i, (kind, val) in enumerate(self.w.clips):
-            title = {"image": "图片", "files": "本地文件", "text": "文字"}[kind]
+            title = {"image": L("图片"), "files": L("本地文件"), "text": L("文字")}[kind]
             s = (
                 f"{val.width()} × {val.height()}"
                 if kind == "image"
@@ -689,9 +729,9 @@ class History(QDialog):
             row.setData(Qt.UserRole, i)
             self.list.addItem(row)
         self.msg.setText(
-            f"共 {self.list.count()} 项，最多保留最近 40 项。"
+            L("共 {0} 项，最多保留最近 40 项。", self.list.count())
             if self.w.track_clip
-            else "记录尚未开启。开启时请留意密码和其他敏感信息。"
+            else L("记录尚未开启。开启时请留意密码和其他敏感信息。")
         )
         if self.list.count():
             self.list.setCurrentRow(0)
@@ -710,7 +750,7 @@ class History(QDialog):
                 QApplication.clipboard().setMimeData(mime)
             else:
                 QApplication.clipboard().setText(val)
-            self.msg.setText("已复制")
+            self.msg.setText(L("已复制"))
             return
         if how == "ocr" and kind == "files":
             self.accept()
@@ -735,7 +775,7 @@ class History(QDialog):
         if how == "pin":
             self.w.open_pin(im, [])
         else:
-            self.w.new_image("剪贴板", im)
+            self.w.new_image(L("剪贴板"), im)
 
 
 class RepairCanvas(QWidget):
@@ -866,49 +906,51 @@ class Repair(QDialog):
         self.task = None
         col = entry(
             self,
-            "智能擦除",
-            "涂抹或框选要移除的部分，保留一些周围背景。结果在本地生成，原图会保留。",
+            L("智能擦除"),
+            L("涂抹或框选要移除的部分，保留一些周围背景。结果在本地生成，原图会保留。"),
             (900, 655),
         )
         self.canvas = RepairCanvas(im)
         self.shape = QComboBox()
-        self.shape.addItems(["画笔", "框选"])
-        self.shape.currentTextChanged.connect(lambda t: setattr(self.canvas, "kind", t))
+        self.shape.addItems([L("画笔"), L("框选")])
+        self.shape.currentIndexChanged.connect(
+            lambda i: setattr(self.canvas, "kind", ("画笔", "框选")[i])
+        )
         self.sizebar = QSlider(Qt.Horizontal)
         self.sizebar.setRange(4, 150)
         self.sizebar.setValue(26)
         self.sizebar.setMaximumWidth(140)
         self.sizebar.valueChanged.connect(lambda v: setattr(self.canvas, "brush", v))
         self.method = QComboBox()
-        self.method.addItems(["AI 修复 · MI-GAN", "快速修复 · 本地插值"])
+        self.method.addItems([L("AI 修复 · MI-GAN"), L("快速修复 · 本地插值")])
         if not (ai.MODELS / "migan.onnx").is_file():
             self.method.setCurrentIndex(1)
-        comp = act("按住对比", None)
+        comp = act(L("按住对比"), None)
         comp.pressed.connect(lambda: self.compare(True))
         comp.released.connect(lambda: self.compare(False))
         top = add(
             horizontal(),
             self.shape,
-            hint("笔刷"),
+            hint(L("笔刷")),
             self.sizebar,
-            act("清空涂抹", self.canvas.clear),
+            act(L("清空涂抹"), self.canvas.clear),
             0,
-            act("撤销", self.canvas.back),
-            act("重做", lambda: self.canvas.back(True)),
+            act(L("撤销"), self.canvas.back),
+            act(L("重做"), lambda: self.canvas.back(True)),
             comp,
         )
         col.addLayout(top)
         col.addWidget(self.canvas, 1)
         self.msg = hint("")
-        self.run = act("开始擦除", self.repair, "primary", "eraser")
+        self.run = act(L("开始擦除"), self.repair, "primary", "eraser")
         self.actions = QWidget()
         add(
             horizontal(self.actions),
             self.method,
             self.run,
             0,
-            act("另存图片", lambda: w.save_image(self.canvas.current)),
-            act("用于识别", self.accept, "soft"),
+            act(L("另存图片"), lambda: w.save_image(self.canvas.current)),
+            act(L("用于识别"), self.accept, "soft"),
         )
         add(col, self.msg, self.actions)
 
@@ -921,7 +963,7 @@ class Repair(QDialog):
             return
         m = self.canvas.to_mask()
         if not m.getbbox():
-            self.msg.setText("请先涂抹或框选图片中的区域。")
+            self.msg.setText(L("请先涂抹或框选图片中的区域。"))
             return
         im = pil(self.canvas.current)
         mode = "migan" if self.method.currentIndex() == 0 else "fast"
@@ -930,14 +972,14 @@ class Repair(QDialog):
         self.task.finished.connect(self.release)
         self.actions.setEnabled(False)
         self.canvas.setEnabled(False)
-        self.msg.setText("正在本地修复…")
+        self.msg.setText(L("正在本地修复…"))
         self.task.start()
 
     def receive(self, pair):
         good, result = pair
         if good:
             self.canvas.commit(qimage(result))
-        self.msg.setText("修复完成，按住对比可查看原图。" if good else result)
+        self.msg.setText(L("修复完成，按住对比可查看原图。") if good else result)
 
     def release(self):
         self.task.deleteLater()
@@ -960,13 +1002,13 @@ class ImageTranslation(QDialog):
         self.lines = lines
         content = entry(
             self,
-            "图片原位翻译",
-            "本地译文按原识别框排版。滚轮放大可校对细节，切换原文可以检查数字和专有名词。",
+            L("图片原位翻译"),
+            L("本地译文按原识别框排版。滚轮放大可校对细节，切换原文可以检查数字和专有名词。"),
             (895, 623),
         )
         self.v = Canvas()
         content.addWidget(self.v, 1)
-        self.toggle = act("查看原图", self.switch, "soft")
+        self.toggle = act(L("查看原图"), self.switch, "soft")
         self.display = True
         self.show_image()
         add(
@@ -974,11 +1016,11 @@ class ImageTranslation(QDialog):
             add(
                 horizontal(),
                 self.toggle,
-                act("置顶译图", lambda: w.open_pin(self.image, [])),
-                act("复制译图", lambda: QApplication.clipboard().setImage(self.image)),
+                act(L("置顶译图"), lambda: w.open_pin(self.image, [])),
+                act(L("复制译图"), lambda: QApplication.clipboard().setImage(self.image)),
                 0,
-                act("保存译图", lambda: w.save_image(self.image)),
-                act("保留译文", self.accept, "primary"),
+                act(L("保存译图"), lambda: w.save_image(self.image)),
+                act(L("保留译文"), self.accept, "primary"),
             ),
         )
 
@@ -997,4 +1039,4 @@ class ImageTranslation(QDialog):
         self.v.load(self.image if self.display else self.orig, boxes)
         self.v.zoom = zoom
         self.v.pan = pan
-        self.toggle.setText("查看原图" if self.display else "查看译图")
+        self.toggle.setText(L("查看原图") if self.display else L("查看译图"))

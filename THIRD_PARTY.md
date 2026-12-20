@@ -7,7 +7,7 @@
 | 功能 | 上游与许可线索 |
 | --- | --- |
 | 桌面界面 | [Qt for Python](https://doc.qt.io/qtforpython-6/licenses.html) 的 PySide6 Essentials 与 Shiboken6。请按实际使用的 Qt 模块和授权方式核对 LGPL、GPL 或商业许可条款。 |
-| 文字识别 | [RapidOCR ONNX Runtime](https://pypi.org/project/rapidocr-onnxruntime/1.4.4/) 和 [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) 的 PP-OCR 系列。基础识别文件由 RapidOCR 安装包提供。 |
+| 文字识别 | [RapidOCR ONNX Runtime](https://pypi.org/project/rapidocr-onnxruntime/1.4.4/) 和 [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) 的 PP-OCR 系列。基础识别文件由 RapidOCR 安装包提供，选装的[多语言识别模型](src/ocr-models.json)取自 [RapidAI/RapidOCR](https://modelscope.cn/models/RapidAI/RapidOCR)。 |
 | 本地推理与计算 | [ONNX Runtime](https://github.com/microsoft/onnxruntime)、[NumPy](https://numpy.org/doc/stable/license.html)、[psutil](https://github.com/giampaolo/psutil)。 |
 | 图像、录制与二维码 | [Pillow](https://pillow.readthedocs.io/en/stable/about.html#license)、[OpenCV Python](https://github.com/opencv/opencv-python#licensing)、[ZXing-C++](https://github.com/zxing-cpp/zxing-cpp)。分发二进制文件时还要检查实际使用的编解码组件。 |
 | PDF 与 Office | [pypdfium2 与 PDFium](https://github.com/pypdfium2-team/pypdfium2#licensing)、[openpyxl](https://pypi.org/project/openpyxl/)、[python-docx](https://pypi.org/project/python-docx/)。 |

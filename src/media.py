@@ -1,5 +1,7 @@
 """Selection-based recording and scrolling. No audio or keyboard hooks."""
 
+from languages import L
+
 import os
 import time
 import ctypes
@@ -16,7 +18,7 @@ import core
 def viewport(screen, region):
     frame = screen.grabWindow(0, region.left(), region.top(), region.width(), region.height()).toImage()
     if frame.isNull():
-        raise ValueError("没有截取到这个区域")
+        raise ValueError(L("没有截取到这个区域"))
     frame.setDevicePixelRatio(1)
     return pil(frame)
 
@@ -28,7 +30,7 @@ def match_step(first, second):
 
     cv2.setNumThreads(1)
     if first.size != second.size:
-        raise ValueError("选区尺寸已经改变")
+        raise ValueError(L("选区尺寸已经改变"))
     w, h = first.size
     width = min(w, 440)
 
@@ -81,7 +83,7 @@ class Stitcher:
             return step
         w, h = self.image.size
         if (h + step) * w > core.MAX_PX or h + step > 30000:
-            raise ValueError("已达到长图尺寸限制，请完成并分段处理")
+            raise ValueError(L("已达到长图尺寸限制，请完成并分段处理"))
         result = Image.new("RGB", (w, h + step))
         result.paste(self.image)
         cut = h - self.previous.height + step + seam
@@ -128,7 +130,7 @@ class Movie:
                 str(self.part), cv2.VideoWriter_fourcc(*"mp4v"), fps, self.size
             )
             if not self.stream.isOpened():
-                raise ValueError("MP4 编码器不可用，请使用 GIF 或更换本地路径。")
+                raise ValueError(L("MP4 编码器不可用，请使用 GIF 或更换本地路径。"))
 
     def push(self, im, cursor=None, clicked=False):
         import numpy as np
@@ -183,7 +185,7 @@ class Movie:
             if self.part.is_file():
                 self.part.unlink()
             if keep:
-                raise ValueError("未录制到有效画面")
+                raise ValueError(L("未录制到有效画面"))
 
 
 def control_pos(geo, region, size):
@@ -230,18 +232,21 @@ class Session(QWidget):
         self.movie = None
         self.long = None
         controls = horizontal(self, 5, 6)
-        self.caption = txt("准备中…", 12, INK, True)
+        self.caption = txt(L("准备中…"), 12, INK, True)
         self.caption.setMinimumWidth(158)
         self.toggle = btn(
-            "手动" if self.auto else "自动" if self.scroll else "暂停", fn=self.flip, role="soft", h=30
+            L("手动") if self.auto else L("自动") if self.scroll else L("暂停"),
+            fn=self.flip,
+            role="soft",
+            h=30,
         )
-        self.accept = btn("完成", "check", lambda: self.finish(True), "primary", h=30)
+        self.accept = btn(L("完成"), "check", lambda: self.finish(True), "primary", h=30)
         add(
             controls,
             self.caption,
             self.toggle,
             self.accept,
-            btn("", "close", lambda: self.finish(False), tip="取消并放弃此次内容", h=30),
+            btn("", "close", lambda: self.finish(False), tip=L("取消并放弃此次内容"), h=30),
         )
         self.adjustSize()
         self.move(control_pos(screen.availableGeometry(), self.zone, self.size()))
@@ -269,13 +274,13 @@ class Session(QWidget):
         if self.scroll:
             self.auto = not self.auto
             self.stale = 0
-            self.toggle.setText("手动" if self.auto else "自动")
-            self.caption.setText("自动向下滚动" if self.auto else "请缓慢向下滚动")
+            self.toggle.setText(L("手动") if self.auto else L("自动"))
+            self.caption.setText(L("自动向下滚动") if self.auto else L("请缓慢向下滚动"))
         else:
             self.paused = not self.paused
-            self.toggle.setText("继续" if self.paused else "暂停")
+            self.toggle.setText(L("继续") if self.paused else L("暂停"))
             if self.paused:
-                self.caption.setText("已暂停录制")
+                self.caption.setText(L("已暂停录制"))
                 self.timer.stop()
                 self.pause_time = time.monotonic()
             else:
@@ -296,18 +301,20 @@ class Session(QWidget):
                     growth = self.long.push(frame)
                 if growth is None:
                     self.auto = False
-                    self.toggle.setText("自动")
-                    self.caption.setText("重叠不足，向上回滚少许")
+                    self.toggle.setText(L("自动"))
+                    self.caption.setText(L("重叠不足，向上回滚少许"))
                     if elapsed > 180:
                         self.finish(True)
                     return
                 self.stale = self.stale + 1 if growth == 0 else 0
                 if self.stale >= 3 and self.auto:
                     self.auto = False
-                    self.toggle.setText("自动")
-                    self.caption.setText("已停滚，可手动补充或完成")
+                    self.toggle.setText(L("自动"))
+                    self.caption.setText(L("已停滚，可手动补充或完成"))
                 elif not self.stale:
-                    self.caption.setText(f"已拼接 {self.long.count} 屏 · {self.long.image.height} px")
+                    self.caption.setText(
+                        L("已拼接 {0} 屏 · {1} px", self.long.count, self.long.image.height)
+                    )
                 if self.auto:
                     k = self.screen.devicePixelRatio()
                     origin = self.screen.geometry().topLeft()
@@ -355,7 +362,7 @@ class Session(QWidget):
         self.hide()
         self.ended.emit(
             self.long.image if self.long and keep else None,
-            error or ("已保存到 " + self.path if keep and self.movie else ""),
+            error or (L("已保存到 ") + self.path if keep and self.movie else ""),
         )
         self.deleteLater()
 

@@ -1,5 +1,8 @@
 """拾字 OCR — CPU inference, reading order and Office exports. No network I/O."""
 
+from languages import L
+import ocr_languages as ocr_lang
+
 import os
 import re
 import time
@@ -30,7 +33,7 @@ PROFILE = "standard"
 def set_profile(key):
     global PROFILE
     if key not in ("standard", "fast", "enhanced"):
-        raise ValueError("模型配置无效")
+        raise ValueError(L("模型配置无效"))
     PROFILE = key
 
 
@@ -56,7 +59,7 @@ def load_image(path, page=0):
             return im
     with Image.open(path) as im:
         if im.width * im.height > MAX_PX:
-            raise ValueError("图片过大，请先裁切至 4000 万像素以内")
+            raise ValueError(L("图片过大，请先裁切至 4000 万像素以内"))
         im = ImageOps.exif_transpose(im)
         if "A" in im.getbands() or "transparency" in im.info:
             rgba = im.convert("RGBA")
@@ -185,17 +188,21 @@ def detect_grid(rgb, groups):
 
 
 _engine = None
+_engine_path = None
 
 
-def engine():
-    global _engine
-    if _engine is None:
+def engine(language=None):
+    global _engine, _engine_path
+    path = ocr_lang.model_path(language or ocr_lang.ACTIVE)
+    if _engine is None or path != _engine_path:
         import cv2
 
         cv2.setNumThreads(1)
         from rapidocr_onnxruntime import RapidOCR
 
+        options = {"rec_model_path": path} if path else {}
         _engine = RapidOCR(
+            **options,
             intra_op_num_threads=1,
             inter_op_num_threads=1,
             det_limit_type="max",
@@ -204,22 +211,23 @@ def engine():
             rec_use_cuda=False,
             cls_use_cuda=False,
         )
+        _engine_path = path
     return _engine
 
 
-def recognize(im, profile=None):
+def recognize(im, profile=None, language=None):
     from intelligence import guard
 
     with guard:
-        return _infer(im, profile or PROFILE)
+        return _infer(im, profile or PROFILE, language or ocr_lang.ACTIVE)
 
 
-def _infer(im, profile):
+def _infer(im, profile, language):
     start = time.monotonic()
     import numpy as np
 
     if im.width * im.height > MAX_PX:
-        raise ValueError("图片尺寸超出限制，请裁切后重试")
+        raise ValueError(L("图片尺寸超出限制，请裁切后重试"))
     source = im.convert("RGB")
     # Keep narrow screenshots legible, split tall documents at whitespace.
     factor = min(1.0, (960 if profile == "fast" else 1920) / source.width)
@@ -238,7 +246,7 @@ def _infer(im, profile):
             Image.Resampling.LANCZOS,
         )
     if source.height > 31000:
-        raise ValueError("长图请分段识别")
+        raise ValueError(L("长图请分段识别"))
     if profile == "enhanced":
         from PIL import ImageFilter
 
@@ -246,7 +254,7 @@ def _infer(im, profile):
     rgb = np.asarray(source)
     blocks = []
     y = 0
-    ocr = engine()
+    ocr = engine(language)
     while y < source.height:
         end = min(source.height, y + 1920)
         if end < source.height:
@@ -254,7 +262,12 @@ def _infer(im, profile):
             end = end - 260 + int(np.argmax(brightness))
         strip = rgb[y:end]
         expanded = np.pad(strip, ((16, 16), (16, 16), (0, 0)), constant_values=255)
-        result, _ = ocr(expanded[:, :, ::-1].copy(), use_cls=profile == "enhanced", unclip_ratio=1.45)
+        # The bundled Chinese 0/180 classifier can flip upright Hangul.
+        result, _ = ocr(
+            expanded[:, :, ::-1].copy(),
+            use_cls=profile == "enhanced" and language != "ko",
+            unclip_ratio=1.45,
+        )
         for points, text, score, *_ in result or []:
             if not text.strip():
                 continue
@@ -287,6 +300,7 @@ def _infer(im, profile):
             table_span=[],
             elapsed=round(time.monotonic() - start, 2),
             profile=profile,
+            language=language,
             uncertain=[],
             qr_codes=qr_values,
             qr_only=True,
@@ -309,6 +323,7 @@ def _infer(im, profile):
         qr_only=False,
         elapsed=round(time.monotonic() - start, 2),
         profile=profile,
+        language=language,
         uncertain=[i for i, b in enumerate(flat) if b[5] < 0.88],
     )
 
@@ -400,7 +415,7 @@ def export_text(path, entries):
             encoding="utf-8",
         )
     else:
-        raise ValueError("请使用 TXT、Markdown 或 Word 文件格式")
+        raise ValueError(L("请使用 TXT、Markdown 或 Word 文件格式"))
 
 
 if __name__ == "__main__":
@@ -411,14 +426,19 @@ if __name__ == "__main__":
     parser.add_argument("output")
     parser.add_argument("--page", type=int, default=1)
     parser.add_argument("--profile", choices=["standard", "fast", "enhanced"], default="standard")
+    parser.add_argument(
+        "--lang", choices=list(ocr_lang.LANGUAGES), default="zh", help="OCR language (e.g. ja, ko, es)"
+    )
     args = parser.parse_args()
+    if not ocr_lang.ready(args.lang):
+        parser.error(f"OCR model missing. Run python tools/fetch_ocr.py {args.lang}")
     if args.page < 1:
-        parser.error("页码从 1 开始")
+        parser.error(L("页码从 1 开始"))
     page = args.page - 1
-    result = recognize(load_image(args.image, page), args.profile)
+    result = recognize(load_image(args.image, page), args.profile, args.lang)
     output = Path(args.output)
     if output.resolve() == Path(args.image).resolve():
-        raise ValueError("不能覆盖原图")
+        raise ValueError(L("不能覆盖原图"))
     with output.open("x", encoding="utf-8") as f:
         if output.suffix.lower() == ".txt":
             f.write(result["text"])

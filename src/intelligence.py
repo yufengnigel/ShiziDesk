@@ -1,5 +1,7 @@
 """Optional CPU models and image composition. Models never leave this machine."""
 
+from languages import L
+
 import os
 import threading
 import re
@@ -13,6 +15,17 @@ ROOT = Path(__file__).resolve().parent.parent
 MODELS = ROOT / "models"
 VISION = MODELS / "vision"
 OCR_PROFILES = {"standard": "标准 · PP-OCRv4", "fast": "速读 · 轻量缩放", "enhanced": "精读 · 小字增强"}
+
+
+def profile_label(profile):
+    import ocr_languages
+
+    text = L(OCR_PROFILES[profile])
+    if profile == "standard" and ocr_languages.ACTIVE != "zh":
+        text = text.split(" · ")[0]
+    return text
+
+
 VISION_TASKS = {
     "文档识别": "OCR:",
     "表格转结构": "Table Recognition:",
@@ -52,11 +65,11 @@ def erase(image, mask, method="migan"):
 
     cv2.setNumThreads(1)
     if image.size != mask.size:
-        raise ValueError("蒙版尺寸不一致")
+        raise ValueError(L("蒙版尺寸不一致"))
     m = mask.convert("L")
     bounds = m.getbbox()
     if not bounds:
-        raise ValueError("请先涂抹需要擦除的区域")
+        raise ValueError(L("请先涂抹需要擦除的区域"))
     x, y, r, b = bounds
     pad = min(440, max(96, max(r - x, b - y)))
     region = (max(0, x - pad), max(0, y - pad), min(image.width, r + pad), min(image.height, b + pad))
@@ -65,14 +78,14 @@ def erase(image, mask, method="migan"):
     ws, hs = crop.size
     crop.thumbnail((1600, 1600))
     if min(crop.size) < 64:
-        raise ValueError("图片太小，请使用更大的截图")
+        raise ValueError(L("图片太小，请使用更大的截图"))
     rgb = np.array(crop)
     cut = np.array(sm.resize(crop.size, Image.Resampling.NEAREST))
     if cut.min() > 0:
-        raise ValueError("请保留一些背景，缩小涂抹范围后再试")
+        raise ValueError(L("请保留一些背景，缩小涂抹范围后再试"))
     if method == "migan":
         if not (MODELS / "migan.onnx").is_file():
-            raise ValueError("未安装 models/migan.onnx。可切换到快速修复。")
+            raise ValueError(L("未安装 models/migan.onnx。可切换到快速修复。"))
         with guard:
             if "migan" not in _models:
                 _models["migan"] = session(MODELS / "migan.onnx")
@@ -94,10 +107,10 @@ def translate(lines, direction):
     import sentencepiece as sp
 
     if direction not in ("zh_en", "en_zh"):
-        raise ValueError("请选择中英翻译方向")
+        raise ValueError(L("请选择中英翻译方向"))
     path = MODELS / direction
     if not all(p.is_file() for p in translation_files(direction)):
-        raise ValueError(f"翻译模型不完整，请按说明安装 models/{direction}。")
+        raise ValueError(L("翻译模型不完整，请按说明安装 models/{0}。", direction))
     with guard:
         if direction not in _models:
             # Python's filesystem support preserves Unicode paths on Windows. Some
@@ -206,7 +219,7 @@ def overlay(im, boxes, translated):
 
 def translate_image(im, boxes, direction):
     if not boxes:
-        raise ValueError("需要先识别出图片文字")
+        raise ValueError(L("需要先识别出图片文字"))
     lines = translate([b[4] for b in boxes], direction)
     return overlay(im, boxes, lines), lines
 
@@ -223,11 +236,11 @@ def vision_paths(folder=None):
 def vision(im, task, folder=None, cancel=None):
     cli, model, proj = vision_paths(folder)
     if not cli.is_file():
-        raise ValueError("请先在 models/vision 中安装 llama-mtmd-cli.exe 和配套的 DLL。")
+        raise ValueError(L("请先在 models/vision 中安装 llama-mtmd-cli.exe 和配套的 DLL。"))
     if not all(p.is_file() for p in (model, proj)):
-        raise ValueError("缺少视觉模型，请在模型管理中选择 PaddleOCR-VL 的 GGUF 目录。")
+        raise ValueError(L("缺少视觉模型，请在模型管理中选择 PaddleOCR-VL 的 GGUF 目录。"))
     if task not in VISION_TASKS:
-        raise ValueError("未知解析类型")
+        raise ValueError(L("未知解析类型"))
     with guard, tempfile.TemporaryDirectory(prefix="shizi-vl-") as temp:
         img = im.convert("RGB")
         img.thumbnail((1450, 1450), Image.Resampling.LANCZOS)
@@ -287,12 +300,12 @@ def vision(im, task, folder=None, cancel=None):
                     if time.monotonic() - t > 210 or (cancel and cancel.is_set()):
                         proc.kill()
                         proc.communicate()
-                        raise ValueError("视觉模型处理已停止或超时，可缩小选区重试。")
+                        raise ValueError(L("视觉模型处理已停止或超时，可缩小选区重试。"))
         if proc.returncode:
-            raise RuntimeError("视觉模型加载失败，请核对模型文件和可用内存。")
+            raise RuntimeError(L("视觉模型加载失败，请核对模型文件和可用内存。"))
         result = raw.decode("utf8", "replace").replace("<|im_end|>", "").replace("\r", "").strip()
         if not result:
-            raise RuntimeError("没有得到解析结果，请改用更清晰的局部图片。")
+            raise RuntimeError(L("没有得到解析结果，请改用更清晰的局部图片。"))
         return result
 
 
@@ -323,8 +336,8 @@ def model_info(folder=None):
         size = sum(p.stat().st_size for p in files if p.is_file())
         return title, usage, exists, round(size / 1048576, 1)
 
-    yield entry("PP-OCRv4", ocr_files(), "中英文字与表格")
-    yield entry("MI-GAN", [MODELS / "migan.onnx"], "蒙版修复与智能擦除")
-    for k, title in [("en_zh", "英译中"), ("zh_en", "中译英")]:
-        yield entry("OPUS-MT · " + title, translation_files(k), "本地文字与图片翻译")
-    yield entry("PaddleOCR-VL 1.5", vision_paths(folder), "表格、公式、图表、印章")
+    yield entry("PP-OCRv4", ocr_files(), L("中英文字与表格"))
+    yield entry("MI-GAN", [MODELS / "migan.onnx"], L("蒙版修复与智能擦除"))
+    for k, title in [("en_zh", L("英译中")), ("zh_en", L("中译英"))]:
+        yield entry("OPUS-MT · " + title, translation_files(k), L("本地文字与图片翻译"))
+    yield entry("PaddleOCR-VL 1.5", vision_paths(folder), L("表格、公式、图表、印章"))

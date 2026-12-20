@@ -1,3 +1,4 @@
+from languages import L
 from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, Signal
 from PySide6.QtGui import (
     QColor,
@@ -120,7 +121,7 @@ class Capture(QWidget):
     def __init__(self, im, geo, dpr=1, windows=(), edit=False):
         super().__init__(None, Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint | Qt.Tool)
         self.setAttribute(Qt.WA_DeleteOnClose)
-        self.setWindowTitle("拾字 · 选取区域")
+        self.setWindowTitle(L("拾字 · 选取区域"))
         self.orig = im
         self.orig.setDevicePixelRatio(1)
         self.geo = QRect(geo)
@@ -157,30 +158,30 @@ class Capture(QWidget):
         tools = horizontal(self.bar, 2, 5)
         self.tool_buttons = {}
         for mode in ["矩形", "箭头", "高亮", "马赛克", "圆形", "序号", "画笔", "文字"]:
-            t = btn(mode, fn=lambda m=mode: self.tool(m), h=32)
+            t = btn(L(mode), fn=lambda m=mode: self.tool(m), h=32)
             t.setCheckable(True)
             t.setChecked(mode == self.mode)
             self.tool_buttons[mode] = t
             tools.addWidget(t)
         add(
             tools,
-            btn("撤销", fn=self.undo, tip="Ctrl+Z", h=32),
-            btn("", "close", self.cancel, tip="取消 · Esc", h=32),
-            btn("保存", "save", lambda: self.finish("save"), tip="Ctrl+S", h=32),
-            btn("贴图", "pin", lambda: self.finish("pin"), tip="空格", h=32),
-            btn("复制", "copy", lambda: self.finish("copy"), tip="Ctrl+C", h=32),
-            btn("识字", "capture", lambda: self.finish("ocr"), "primary", "回车识字", 32),
+            btn(L("撤销"), fn=self.undo, tip="Ctrl+Z", h=32),
+            btn("", "close", self.cancel, tip=L("取消 · Esc"), h=32),
+            btn(L("保存"), "save", lambda: self.finish("save"), tip="Ctrl+S", h=32),
+            btn(L("贴图"), "pin", lambda: self.finish("pin"), tip=L("空格"), h=32),
+            btn(L("复制"), "copy", lambda: self.finish("copy"), tip="Ctrl+C", h=32),
+            btn(L("识字"), "capture", lambda: self.finish("ocr"), "primary", L("回车识字"), 32),
         )
         self.ok = tools.itemAt(tools.count() - 1).widget()
-        self.actions = btn("更多", h=32)
+        self.actions = btn(L("更多"), h=32)
         menu = QMenu(self.actions)
         for title, key in [
-            ("长截图 · 自动滚动", "scroll"),
-            ("长截图 · 手动滚动", "manual"),
-            ("录制 MP4", "mp4"),
-            ("录制 GIF", "gif"),
-            ("智能擦除与修图", "erase"),
-            ("中英原位翻译", "translate"),
+            (L("长截图 · 自动滚动"), "scroll"),
+            (L("长截图 · 手动滚动"), "manual"),
+            (L("录制 MP4"), "mp4"),
+            (L("录制 GIF"), "gif"),
+            (L("智能擦除与修图"), "erase"),
+            (L("中英原位翻译"), "translate"),
         ]:
             menu.addAction(title, lambda checked=False, k=key: self.finish(k))
         self.actions.setMenu(menu)
@@ -188,7 +189,7 @@ class Capture(QWidget):
         self.bar.adjustSize()
         if self.bar.width() > geo.width() - 6:
             for b in self.bar.findChildren(QPushButton):
-                if b.text() in ("保存", "贴图", "复制", "识字"):
+                if b.text() in (L("保存"), L("贴图"), L("复制"), L("识字")):
                     b.setIcon(QIcon())
             self.bar.setStyleSheet(self.bar.styleSheet() + " QPushButton{padding:0 3px;font-size:12px;}")
             self.bar.adjustSize()
@@ -200,17 +201,17 @@ class Capture(QWidget):
         self.intent = kind
         self.ok.setText(
             {
-                "ocr": "识字",
-                "scroll": "长截图",
-                "manual": "手动拼接",
-                "mp4": "录制 MP4",
-                "gif": "录制 GIF",
-                "erase": "智能擦除",
-                "translate": "翻译图片",
-            }.get(kind, "识字")
+                "ocr": L("识字"),
+                "scroll": L("长截图"),
+                "manual": L("手动拼接"),
+                "mp4": L("录制 MP4"),
+                "gif": L("录制 GIF"),
+                "erase": L("智能擦除"),
+                "translate": L("翻译图片"),
+            }.get(kind, L("识字"))
         )
         if kind.startswith("vl-"):
-            self.ok.setText("视觉识别")
+            self.ok.setText(L("视觉识别"))
         self.bar.adjustSize()
         if self.edit:
             self.position_bar()
@@ -292,7 +293,7 @@ class Capture(QWidget):
             local = pos - self.rect_sel.topLeft()
             if self.mode == "文字":
                 self.pressed = None
-                s, ok = QInputDialog.getText(self, "标注文字", "标注内容")
+                s, ok = QInputDialog.getText(self, L("标注文字"), L("标注内容"))
                 if ok and s.strip():
                     self.edits.append(("文字", local, local, s[:200]))
                     self.cache = None
@@ -407,7 +408,7 @@ class Capture(QWidget):
         color = self.orig.pixelColor(center)
         p.fillRect(x + 9, y + 105, 15, 15, color)
         p.setFont(font(12, True))
-        p.drawText(QRect(x + 29, y + 96, 114, 31), Qt.AlignCenter, color.name().upper() + "   C 取色")
+        p.drawText(QRect(x + 29, y + 96, 114, 31), Qt.AlignCenter, color.name().upper() + L("   C 取色"))
         p.restore()
 
     def paintEvent(self, e):
@@ -443,6 +444,6 @@ class Capture(QWidget):
             p.drawRoundedRect(box, 12, 12)
             p.setPen(Qt.white)
             p.setFont(font(14))
-            p.drawText(box, Qt.AlignCenter, "拖动框选  ·  单击窗口  ·  Ctrl+A 全屏  ·  Esc 取消")
+            p.drawText(box, Qt.AlignCenter, L("拖动框选  ·  单击窗口  ·  Ctrl+A 全屏  ·  Esc 取消"))
         self.magnify(p)
         p.end()

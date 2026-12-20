@@ -7,9 +7,12 @@
 ```powershell
 .\.venv\Scripts\python.exe src\core.py --page 2 --profile standard report.pdf page-2.json
 .\.venv\Scripts\python.exe src\core.py image.png result.txt
+.\.venv\Scripts\python.exe src\core.py --lang ja page.png japanese.json
 ```
 
 输出文件应使用新名称。`.txt` 只保存文字，其他扩展名输出 UTF-8 JSON，包含文字、识别框、表格和二维码结果。可选模式为 `standard`、`fast` 和 `enhanced`。
+
+`--lang` 接受[识别语言代码](languages.md#ocr-language-codes)。命令行默认 `zh`（中文和英文），独立于桌面应用的选择。请先安装所需模型，例如 `.\.venv\Scripts\python.exe tools\fetch_ocr.py ja ko es`。命令行和 API 均不会自动下载。
 
 ## 本机 API
 
@@ -17,9 +20,11 @@
 
 | 方法 | 路径 | 参数 |
 | --- | --- | --- |
-| GET | `/v1/health` | 无请求体，返回版本、识别引擎与调用计数 |
+| GET | `/v1/health` | 无请求体，返回版本、识别引擎、调用计数、当前识别语言 `language` 与已安装语言代码列表 `installed` |
 | POST | `/v1/extract` | `text` 为待处理文本，`fields` 为逗号分隔的字段名称 |
-| POST | `/v1/ocr` | `image` 为图片字节的标准 Base64，`fields` 可选 |
+| POST | `/v1/ocr` | `image` 为图片字节的标准 Base64，`fields` 和 `language` 可选 |
+
+`POST /v1/ocr` 默认使用桌面端当前选择。指定 `"language": "ko"` 可仅在本次请求中读取韩语，返回的 `language` 表示本次使用的语言。无效代码或未安装模型返回 `400`。
 
 POST 使用 UTF-8 JSON，请求体包含编码和 JSON 封装后最多 16,000,000 字节。支持 PNG、JPEG、WebP 和 BMP，图片不超过 1,600 万像素。接口只接受数据本身，不读取请求中指定的磁盘路径或网址。
 
